@@ -4,28 +4,30 @@ import SwiftUI
 
 struct OrgMember: Decodable, Identifiable {
     let memberId: String
-    let organizationId: String
+    let organizationId: String?
     let doctorId: String?
     let staffId: String?
     let isOwner: Bool?
     let isActive: Bool?
     let department: String?
     let roomNumber: String?
-    let roleId: String
-    let roleCode: String
-    let roleName: String
-    let roleLevel: Int
-    let roleCategory: String
+    let roleId: String?
+    let roleCode: String?
+    let roleName: String?
+    let roleLevel: Int?
+    let roleCategory: String?
     let isClinical: Bool?
     let roleIcon: String?
     let roleColor: String?
-    let fullName: String
+    let fullName: String?
     let email: String?
     let phone: String?
     let specialty: String?
     let medicalLicense: String?
     
     var id: String { memberId }
+    /** Categoría del rol (si el servidor no la manda: titular → dirección, médico → clínico, staff → administrativo) */
+    var categoria: String { roleCategory ?? (staffId != nil ? "administrative" : (isOwner == true ? "directive" : "clinical")) }
     
     // CodingKeys removed — APIClient.decoder uses .convertFromSnakeCase
 }
@@ -51,6 +53,7 @@ struct RolesManagementView: View {
     @State private var members: [OrgMember] = []
     @State private var isLoading = true
     @State private var selectedMember: OrgMember?
+    @State private var agregando = false
     
     private var orgId: String { auth.activeOrganization?.id ?? "" }
     
@@ -59,7 +62,7 @@ struct RolesManagementView: View {
         let labels = ["Dirección", "Jefaturas", "Staff clínico", "Administrativo", "Externo"]
         
         return zip(categories, labels).compactMap { cat, label in
-            let items = members.filter { $0.roleCategory == cat }
+            let items = members.filter { $0.categoria == cat }
             return items.isEmpty ? nil : (label, items)
         }
     }
@@ -78,6 +81,7 @@ struct RolesManagementView: View {
                     Text("Sin miembros registrados")
                         .font(.mediBody())
                         .foregroundStyle(Color.mediTextSoft)
+                    Button("Sumar al equipo") { agregando = true }.buttonStyle(MediButtonStyle()).frame(maxWidth: 240)
                 }
             } else {
                 ScrollView(showsIndicators: false) {
@@ -86,7 +90,7 @@ struct RolesManagementView: View {
                         HStack(spacing: 10) {
                             RoleStatPill(value: members.count, label: "Miembros", icon: "person.2.fill", color: .mediPrimary)
                             RoleStatPill(value: members.filter { $0.isClinical == true }.count, label: "Clínicos", icon: "stethoscope", color: .mediSuccess)
-                            RoleStatPill(value: members.filter { $0.roleCategory == "administrative" }.count, label: "Admin", icon: "briefcase.fill", color: .mediWarning)
+                            RoleStatPill(value: members.filter { $0.categoria == "administrative" }.count, label: "Admin", icon: "briefcase.fill", color: .mediWarning)
                         }
                         
                         ForEach(grouped, id: \.0) { label, items in
@@ -109,6 +113,12 @@ struct RolesManagementView: View {
         }
         .navigationTitle("Equipo y roles")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { agregando = true } label: { Label("Sumar", systemImage: "person.badge.plus") }
+            }
+        }
+        .sheet(isPresented: $agregando) { AgregarMiembroView(orgId: orgId) { Task { await load() } } }
         .sheet(item: $selectedMember) { member in
             MemberDetailSheet(member: member, orgId: orgId) {
                 Task { await load() }
@@ -145,10 +155,10 @@ struct MemberRow: View {
     
     var body: some View {
         HStack(spacing: 12) {
-            MediAvatar(name: member.fullName, size: 40)
+            MediAvatar(name: member.fullName ?? "?", size: 40)
             
             VStack(alignment: .leading, spacing: 3) {
-                Text(member.fullName)
+                Text(member.fullName ?? "Sin nombre")
                     .font(.mediCaption(15))
                     .foregroundStyle(Color.mediText)
                 
@@ -169,7 +179,7 @@ struct MemberRow: View {
             Spacer()
             
             VStack(alignment: .trailing, spacing: 4) {
-                MediBadge(member.roleName, color: roleColor(member.roleCategory))
+                MediBadge(member.roleName ?? "Miembro", color: roleColor(member.categoria))
                 if member.isOwner == true {
                     Text("Propietario")
                         .font(.system(size: 9, weight: .bold))
@@ -236,7 +246,7 @@ struct MemberDetailSheet: View {
         self.member = member
         self.orgId = orgId
         self.onChanged = onChanged
-        _selectedRoleCode = State(initialValue: member.roleCode)
+        _selectedRoleCode = State(initialValue: member.roleCode ?? "")
     }
     
     var body: some View {
@@ -248,9 +258,9 @@ struct MemberDetailSheet: View {
                     VStack(spacing: 18) {
                         // Profile header
                         VStack(spacing: 12) {
-                            MediAvatar(name: member.fullName, size: 64)
+                            MediAvatar(name: member.fullName ?? "?", size: 64)
                             
-                            Text(member.fullName)
+                            Text(member.fullName ?? "Sin nombre")
                                 .font(.mediTitle(20))
                                 .foregroundStyle(Color.mediText)
                             
@@ -273,7 +283,7 @@ struct MemberDetailSheet: View {
                                 }
                             }
                             
-                            MediBadge(member.roleName, color: .mediPrimary)
+                            MediBadge(member.roleName ?? "Miembro", color: .mediPrimary)
                         }
                         .frame(maxWidth: .infinity)
                         .mediElevated(padding: 20)
@@ -391,5 +401,98 @@ struct MemberDetailSheet: View {
         } catch {
             await MainActor.run { isSaving = false }
         }
+    }
+}
+
+// MARK: - Sumar al equipo (secretaría con acceso propio o invitación a otro médico)
+
+struct AgregarMiembroView: View {
+    let orgId: String
+    var onDone: () -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var tipo = 0
+    @State private var nombre = ""
+    @State private var apellido = ""
+    @State private var email = ""
+    @State private var telefono = ""
+    @State private var clave = ""
+    @State private var rol = "secretaria"
+    @State private var guardando = false
+    @State private var error: String?
+    @State private var listo: String?
+    private let roles = [("secretaria", "Secretaria"), ("recepcionista", "Recepción"), ("administrador", "Administración"), ("facturacion", "Facturación"), ("enfermero", "Enfermería")]
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Picker("", selection: $tipo) { Text("Secretaría / staff").tag(0); Text("Otro médico").tag(1) }
+                        .pickerStyle(.segmented)
+                    if let listo {
+                        Label(listo, systemImage: "checkmark.circle.fill").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color(hex: "3C763D"))
+                            .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color(hex: "DFF0D8"), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    }
+                    if tipo == 0 {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("Va a poder gestionar turnos y agenda. No ve historias clínicas.").font(.system(size: 13)).foregroundStyle(Color.mediTextSoft)
+                            HStack(spacing: 10) {
+                                MediTextField(label: "Nombre", placeholder: "", text: $nombre)
+                                MediTextField(label: "Apellido", placeholder: "", text: $apellido)
+                            }
+                            MediTextField(label: "Email", placeholder: "secretaria@…", text: $email).keyboardType(.emailAddress).textInputAutocapitalization(.never)
+                            MediTextField(label: "Teléfono", placeholder: "", text: $telefono).keyboardType(.phonePad)
+                            MediTextField(label: "Contraseña inicial", placeholder: "mínimo 8 caracteres", text: $clave).textInputAutocapitalization(.never)
+                            Picker("Rol", selection: $rol) { ForEach(roles, id: \.0) { Text($0.1).tag($0.0) } }
+                                .pickerStyle(.menu).tint(Color(hex: "1F5130"))
+                            Text("Entra en la app o en tusrecetasmed.com/portal con ese email y contraseña.").font(.system(size: 12)).foregroundStyle(Color.mediTextMuted)
+                        }
+                        .mediElevated()
+                    } else {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("Le mandamos una invitación por mail para sumarse a tu consultorio con su propia cuenta y su agenda.").font(.system(size: 13)).foregroundStyle(Color.mediTextSoft)
+                            MediTextField(label: "Email del médico", placeholder: "dra.perez@…", text: $email).keyboardType(.emailAddress).textInputAutocapitalization(.never)
+                        }
+                        .mediElevated()
+                    }
+                    if let error { Text(error).font(.system(size: 13)).foregroundStyle(Color.mediDanger) }
+                    Button { Task { await guardar() } } label: {
+                        HStack { if guardando { ProgressView().tint(.white) }; Text(tipo == 0 ? "Crear acceso" : "Enviar invitación") }
+                    }
+                    .buttonStyle(MediButtonStyle()).disabled(guardando)
+                }
+                .padding(20)
+            }
+            .background(MediBackground())
+            .navigationTitle("Sumar al equipo").navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cerrar") { dismiss() } } }
+        }
+    }
+
+    private func guardar() async {
+        error = nil; listo = nil
+        let mail = email.trimmingCharacters(in: .whitespaces).lowercased()
+        guard mail.contains("@"), mail.contains(".") else { error = "Ingresá un email válido"; return }
+        if tipo == 0 {
+            guard !nombre.trimmingCharacters(in: .whitespaces).isEmpty, !apellido.trimmingCharacters(in: .whitespaces).isEmpty else { error = "Completá nombre y apellido"; return }
+            guard clave.count >= 8 else { error = "La contraseña tiene que tener al menos 8 caracteres"; return }
+        }
+        guardando = true; defer { guardando = false }
+        do {
+            if tipo == 0 {
+                struct B: Encodable { let firstName: String; let lastName: String; let email: String; let phone: String; let password: String; let roleCode: String }
+                let _: EmptyResponse = try await APIClient.shared.post("/api/v1/organizations/\(orgId)/members/staff",
+                    body: B(firstName: nombre, lastName: apellido, email: mail, phone: telefono, password: clave, roleCode: rol))
+                listo = "Listo: \(nombre) ya puede entrar con \(mail)."
+                nombre = ""; apellido = ""; email = ""; telefono = ""; clave = ""
+            } else {
+                struct B: Encodable { let email: String; let role: String }
+                let _: EmptyResponse = try await APIClient.shared.post("/api/v1/organizations/\(orgId)/invite", body: B(email: mail, role: "doctor"))
+                listo = "Invitación enviada a \(mail)."
+                email = ""
+            }
+            MediFeedback.exito("Equipo actualizado")
+            onDone()
+        } catch { self.error = error.localizedDescription; UINotificationFeedbackGenerator().notificationOccurred(.error) }
     }
 }
