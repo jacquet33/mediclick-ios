@@ -346,6 +346,7 @@ struct PacienteSeguimientoSection: View {
     let nombre: String
     @State private var datos: SegPaciente?
     @State private var nuevo = false
+    @State private var comprobante = false
     @State private var mensaje: String?
 
     var body: some View {
@@ -358,6 +359,11 @@ struct PacienteSeguimientoSection: View {
                 }
                 .buttonStyle(MediPressStyle())
             }
+            Button { comprobante = true } label: {
+                Label("Comprobante para reintegro", systemImage: "doc.text.fill").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(hex: "1F5130"))
+                    .frame(maxWidth: .infinity).padding(.vertical, 10).background(Color(hex: "DFF0D8"), in: Capsule())
+            }
+            .buttonStyle(MediPressStyle())
             if let d = datos {
                 HStack(spacing: 6) {
                     Image(systemName: d.consentimiento ? "checkmark.shield.fill" : "shield.slash").foregroundStyle(d.consentimiento ? verdeTexto : Color.mediTextMuted)
@@ -388,6 +394,7 @@ struct PacienteSeguimientoSection: View {
         }
         .mediElevated()
         .sheet(isPresented: $nuevo) { NuevoRecordatorioView(patientId: patientId, nombre: nombre) { Task { await cargar() } } }
+        .sheet(isPresented: $comprobante) { ComprobanteView(patientId: patientId) }
         .task { await cargar() }
     }
 

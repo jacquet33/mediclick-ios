@@ -647,6 +647,7 @@ struct AppointmentDetailView: View {
     let appointment: LocalAppointment
     @Environment(\.modelContext) private var modelContext
     @State private var cerrandoConsulta = false
+    @State private var comprobante = false
     
     var body: some View {
         ZStack {
@@ -758,6 +759,16 @@ struct AppointmentDetailView: View {
                             }
                             .buttonStyle(MediButtonStyle(colors: [.mediSuccess]))
                         }
+                        if appointment.status == "completed", appointment.remoteId != nil {
+                            Button { comprobante = true } label: {
+                                Label("Comprobante para reintegro", systemImage: "doc.text.fill")
+                            }
+                            .buttonStyle(MediButtonStyle())
+                            Button { cerrandoConsulta = true } label: {
+                                Label("Resumen y seguimiento", systemImage: "heart.text.square")
+                            }
+                            .buttonStyle(MediButtonStyle(isSecondary: true))
+                        }
                         if appointment.status != "cancelled" && appointment.status != "completed" {
                             Button {
                                 Task { await changeApptStatus(appointment, to: "cancelled") }
@@ -774,6 +785,9 @@ struct AppointmentDetailView: View {
         }
         .navigationTitle("Turno")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $comprobante) {
+            ComprobanteView(appointmentId: appointment.remoteId?.uuidString.lowercased())
+        }
         .sheet(isPresented: $cerrandoConsulta) {
             CierreConsultaView(appointmentId: appointment.remoteId?.uuidString.lowercased() ?? "", nombre: appointment.patient?.fullName ?? "") { hecho in
                 if hecho { withAnimation(.snappy) { appointment.status = "completed" }; try? modelContext.save() }
