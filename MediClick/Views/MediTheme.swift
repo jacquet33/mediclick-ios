@@ -8,35 +8,35 @@ import SwiftUI
 // MARK: - Colors
 
 extension Color {
-    // Crema — base background (50%)
-    static let mediBg       = Color(hex: "FFF7F3")
-    static let mediBgSoft   = Color(hex: "F5EDE8")
+    // Verde muy claro — base background (50%)
+    static let mediBg       = Color(hex: "F5F8F4")
+    static let mediBgSoft   = Color(hex: "EDF4EA")
     static let mediSurface  = Color.white
-    // Arena rosada — warm borders/surfaces (15%)
-    static let mediBorder   = Color(hex: "DCC7BB")
+    // Verde gris — borders/surfaces (15%)
+    static let mediBorder   = Color(hex: "DCE6DA")
 
-    // Tinta — text & dark elements (15%)
-    static let mediText     = Color(hex: "161925")
-    static let mediTextSoft = Color(hex: "5A5D6D")
-    static let mediTextMuted = Color(hex: "9A9DAD")
+    // Verde casi negro — text & dark elements (15%)
+    static let mediText     = Color(hex: "1B2A20")
+    static let mediTextSoft = Color(hex: "4D5E51")
+    static let mediTextMuted = Color(hex: "8A988C")
 
-    // Lavanda azul — accent (20%), NOT for text on light bg
-    static let mediTeal     = Color(hex: "879DFF")
-    static let mediTealSoft = Color(hex: "EEF0FF")
+    // Verde éxito — accent (texto #3C763D sobre #DFF0D8)
+    static let mediTeal     = Color(hex: "3C763D")
+    static let mediTealSoft = Color(hex: "DFF0D8")
     
     // Semantic
     static let mediDanger   = Color(hex: "EF4444")
     static let mediDangerSoft = Color(hex: "FEF2F2")
     static let mediWarning  = Color(hex: "F59E0B")
     static let mediWarningSoft = Color(hex: "FEF3C7")
-    static let mediSuccess  = Color(hex: "10B981")
-    static let mediSuccessSoft = Color(hex: "ECFDF5")
+    static let mediSuccess  = Color(hex: "3C763D")
+    static let mediSuccessSoft = Color(hex: "DFF0D8")
     
     // Legacy aliases (backward compat — point to new values)
-    static let mediPrimary  = Color(hex: "161925")   // Tinta
-    static let mediDeep     = Color(hex: "161925")   // Tinta
-    static let mediCyan     = Color(hex: "879DFF")   // Lavanda
-    static let mediSky      = Color(hex: "879DFF")   // Lavanda
+    static let mediPrimary  = Color(hex: "1F5130")   // Tinta
+    static let mediDeep     = Color(hex: "163D24")   // Tinta
+    static let mediCyan     = Color(hex: "7FB685")   // Lavanda
+    static let mediSky      = Color(hex: "A8D1AC")   // Lavanda
     
     // Hex initializer
     init(hex: String) {
