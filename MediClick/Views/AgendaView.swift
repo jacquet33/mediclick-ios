@@ -646,6 +646,7 @@ struct DayChip: View {
 struct AppointmentDetailView: View {
     let appointment: LocalAppointment
     @Environment(\.modelContext) private var modelContext
+    @State private var cerrandoConsulta = false
     
     var body: some View {
         ZStack {
@@ -750,7 +751,8 @@ struct AppointmentDetailView: View {
                         }
                         if appointment.status == "in_progress" {
                             Button {
-                                Task { await changeApptStatus(appointment, to: "completed") }
+                                if appointment.remoteId != nil { cerrandoConsulta = true }
+                                else { Task { await changeApptStatus(appointment, to: "completed") } }
                             } label: {
                                 Label("Finalizar consulta", systemImage: "checkmark.seal.fill")
                             }
@@ -772,6 +774,11 @@ struct AppointmentDetailView: View {
         }
         .navigationTitle("Turno")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $cerrandoConsulta) {
+            CierreConsultaView(appointmentId: appointment.remoteId?.uuidString.lowercased() ?? "", nombre: appointment.patient?.fullName ?? "") { hecho in
+                if hecho { withAnimation(.snappy) { appointment.status = "completed" }; try? modelContext.save() }
+            }
+        }
     }
     
     private func changeApptStatus(_ appt: LocalAppointment, to status: String) async {

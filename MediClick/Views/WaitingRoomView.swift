@@ -6,6 +6,7 @@ struct WaitingRoomView: View {
     @State private var todayAppointments: [WRAppointment] = []
     @State private var isLoading = true
     @State private var timer: Timer?
+    @State private var cerrando: WRAppointment?
     
     private var confirmed: [WRAppointment] { todayAppointments.filter { $0.status == "confirmed" } }
     private var checkedIn: [WRAppointment] { todayAppointments.filter { $0.status == "checked_in" } }
@@ -35,7 +36,7 @@ struct WaitingRoomView: View {
                             VStack(alignment: .leading, spacing: 10) {
                                 MediSectionHeader(title: "Atendiendo ahora", icon: "stethoscope")
                                 WRPatientCard(appointment: current, style: .inProgress) {
-                                    Task { await updateStatus(current.id, "completed") }
+                                    cerrando = current
                                 }
                             }
                             .mediElevated()
@@ -106,6 +107,11 @@ struct WaitingRoomView: View {
             }
         }
         .navigationTitle("Sala de espera")
+        .sheet(item: $cerrando) { a in
+            CierreConsultaView(appointmentId: a.id, nombre: a.patientName ?? "") { hecho in
+                if hecho { Task { await load() } }
+            }
+        }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
