@@ -136,9 +136,9 @@ struct NotificationsView: View {
         .contentShape(Rectangle())
         .padding(14)
         .background(notif.isRead ? Color.mediSurface.opacity(0.5) : Color.mediSurface)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 14)
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .stroke(notif.isRead ? Color.clear : Color.mediPrimary.opacity(0.15), lineWidth: 1)
         )
     }
@@ -424,7 +424,7 @@ struct NotificationDetailView: View {
                 fila("Domicilio", [p.address, p.city].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ").nilSiVacio)
             }
             .background(Color.mediBgSoft)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
 
             if let perfil, perfil.estado != "verde", !perfil.faltan.isEmpty {
                 Text("Le falta: " + perfil.faltan.joined(separator: ", "))
@@ -483,7 +483,7 @@ struct NotificationDetailView: View {
         .foregroundStyle(Color.mediPrimary)
         .frame(maxWidth: .infinity).padding(.vertical, 10)
         .background(Color.mediTealSoft)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private static let isoDia: DateFormatter = {

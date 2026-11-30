@@ -184,6 +184,10 @@ struct PatientDetailView: View {
                     }
                     .mediElevated()
                     
+                    if let rid = patient.remoteId {
+                        PacienteSeguimientoSection(patientId: rid.uuidString.lowercased(), nombre: patient.fullName)
+                    }
+
                     if !patient.allergies.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
                             MediSectionHeader(title: "Alergias", icon: "exclamationmark.triangle")
@@ -208,8 +212,8 @@ struct PatientDetailView: View {
                         HCTab(title: "HC", isActive: activeTab == 3) { activeTab = 3 }
                     }
                     .background(Color.mediSurface)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.mediBorder, lineWidth: 0.5))
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.mediBorder, lineWidth: 0.5))
                     
                     if isLoading {
                         ProgressView().tint(.mediTeal).padding(30)
@@ -372,8 +376,8 @@ struct PatientDetailView: View {
                     }
                     .padding(12)
                     .background(Color.mediSurface)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.mediBorder, lineWidth: 0.5))
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.mediBorder, lineWidth: 0.5))
                 }
             }
         }
@@ -547,8 +551,8 @@ struct HCStat: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
         .background(color.opacity(0.06))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(color.opacity(0.12), lineWidth: 0.5))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(color.opacity(0.12), lineWidth: 0.5))
     }
 }
 

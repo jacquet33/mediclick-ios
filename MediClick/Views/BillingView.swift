@@ -93,7 +93,7 @@ struct BatchCard: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 11)
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .fill(LinearGradient.medi(statusColors))
                         .frame(width: 44, height: 44)
                     Image(systemName: "doc.text.fill")
@@ -135,7 +135,7 @@ struct BatchCard: View {
                 .padding(.vertical, 7)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color.mediDanger.opacity(0.08))
-                .clipShape(RoundedRectangle(cornerRadius: 9))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             } else if (batch.warningCount ?? 0) > 0 {
                 HStack(spacing: 7) {
                     Image(systemName: "info.circle.fill").font(.caption)
@@ -147,7 +147,7 @@ struct BatchCard: View {
                 .padding(.vertical, 7)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color.mediWarning.opacity(0.1))
-                .clipShape(RoundedRectangle(cornerRadius: 9))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
         }
         .mediElevated(padding: 16)
@@ -240,9 +240,9 @@ struct BuildBatchView: View {
                         }
                         .padding(16)
                         .background(Color.white.opacity(0.7))
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                         .overlay(
-                            RoundedRectangle(cornerRadius: 14)
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
                                 .stroke(Color.mediPrimary.opacity(0.15), lineWidth: 1)
                         )
                     }
@@ -380,9 +380,9 @@ struct BuildBatchView: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 14)
         .background(color.opacity(0.07))
-        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 14)
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .stroke(color.opacity(0.2), lineWidth: 1)
         )
     }

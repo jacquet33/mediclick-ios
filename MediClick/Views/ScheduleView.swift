@@ -28,7 +28,7 @@ struct ScheduleView: View {
                             // ─── Header Info ───
                             VStack(spacing: 10) {
                                 ZStack {
-                                    RoundedRectangle(cornerRadius: 14)
+                                    RoundedRectangle(cornerRadius: 18, style: .continuous)
                                         .fill(LinearGradient.medi([.mediTeal, .mediCyan]))
                                         .frame(width: 52, height: 52)
                                     Image(systemName: "clock.badge.checkmark.fill")
@@ -352,7 +352,7 @@ struct DayRow: View {
                     }
                 } label: {
                     ZStack {
-                        RoundedRectangle(cornerRadius: 10)
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
                             .fill(day.isActive
                                   ? LinearGradient.medi([.mediTeal, .mediCyan])
                                   : LinearGradient.medi([.mediTextMuted.opacity(0.12), .mediTextMuted.opacity(0.06)]))
@@ -418,7 +418,7 @@ struct ExceptionRow: View {
     var body: some View {
         HStack(spacing: 12) {
             ZStack {
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(exception.isAvailable
                           ? Color.mediSuccessSoft
                           : Color.mediDangerSoft)
@@ -609,7 +609,7 @@ struct ExceptionTypeButton: View {
         Button(action: action) {
             VStack(spacing: 8) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 12)
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .fill(isSelected
                               ? LinearGradient.medi([color, color.opacity(0.7)])
                               : LinearGradient.medi([.mediTextMuted.opacity(0.12), .mediTextMuted.opacity(0.06)]))
@@ -631,9 +631,9 @@ struct ExceptionTypeButton: View {
             .frame(maxWidth: .infinity)
             .padding(12)
             .background(isSelected ? color.opacity(0.06) : Color.clear)
-            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 14)
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .stroke(isSelected ? color.opacity(0.3) : Color.clear, lineWidth: 1.5)
             )
         }

@@ -82,7 +82,7 @@ struct ProfileView: View {
                                 } label: {
                                     HStack(spacing: 12) {
                                         ZStack {
-                                            RoundedRectangle(cornerRadius: 10)
+                                            RoundedRectangle(cornerRadius: 14, style: .continuous)
                                                 .fill(LinearGradient.medi(orgGradient(org.type)))
                                                 .frame(width: 42, height: 42)
                                             Image(systemName: orgIcon(org.type))
@@ -113,7 +113,7 @@ struct ProfileView: View {
                                     .padding(12)
                                     .background(auth.activeOrganization?.id == org.id
                                                 ? Color.mediCyan.opacity(0.06) : Color.clear)
-                                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                                 }
                                 .buttonStyle(MediPressStyle())
                             }
@@ -296,7 +296,7 @@ struct SettingRow: View {
         Button(action: action) {
             HStack(spacing: 12) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 10)
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .fill(color.opacity(0.12))
                         .frame(width: 36, height: 36)
                         .shadow(color: color.opacity(0.18), radius: 4, y: 2)
@@ -316,10 +316,10 @@ struct SettingRow: View {
             .padding(.vertical, 9)
             .padding(.horizontal, 6)
             .background(
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(Color.clear)
             )
-            .contentShape(RoundedRectangle(cornerRadius: 10))
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(MediPressStyle())
     }
@@ -898,7 +898,7 @@ struct NotifToggle: View {
     var body: some View {
         HStack(spacing: 12) {
             ZStack {
-                RoundedRectangle(cornerRadius: 9)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(LinearGradient.medi([color.opacity(0.2), color.opacity(0.08)]))
                     .frame(width: 38, height: 38)
                 Image(systemName: icon)

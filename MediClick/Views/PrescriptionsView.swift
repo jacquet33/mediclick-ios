@@ -102,14 +102,14 @@ struct RecetasProximamente: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
                 .background(Color.gray.opacity(0.4))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .accessibilityLabel("Emitir receta, todavía no disponible")
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.mediSurface)
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.mediWarning.opacity(0.5), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Color.mediWarning.opacity(0.5), lineWidth: 1))
     }
 }
 
@@ -120,7 +120,7 @@ struct PrescriptionCardPro: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 10)
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .fill(LinearGradient.medi(MediStatus.gradient(for: prescription.status)))
                         .frame(width: 40, height: 40)
                     Image(systemName: "pills.fill")
@@ -230,7 +230,7 @@ struct PrescriptionDetailView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
                             .background(LinearGradient.medi([.mediCyan, .mediSky]))
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                             .shadow(color: .mediCyan.opacity(0.3), radius: 8, y: 3)
                         }
                         .disabled(isLoadingPdf)
@@ -247,7 +247,7 @@ struct PrescriptionDetailView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
                             .background(LinearGradient.medi([.mediPrimary, .mediDeep]))
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                             .shadow(color: .mediPrimary.opacity(0.3), radius: 8, y: 3)
                         }
                     }
@@ -294,7 +294,7 @@ struct PrescriptionDetailView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(12)
                             .background(Color.mediBgSoft.opacity(0.5))
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                         }
                     }
                     .mediElevated()
@@ -308,7 +308,7 @@ struct PrescriptionDetailView: View {
                                 .padding(.vertical, 12)
                                 .frame(maxWidth: .infinity)
                                 .background(Color.mediBgSoft.opacity(0.6))
-                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         }
                         MediInfoRow(icon: "calendar", label: "Emitida", value: prescription.issuedAt.formatted(date: .abbreviated, time: .omitted))
                         MediInfoRow(icon: "calendar.badge.exclamationmark", label: "Vence", value: prescription.expiresAt.formatted(date: .abbreviated, time: .omitted))
@@ -508,7 +508,7 @@ struct TemplatePickerSheet: View {
                                 } label: {
                                     HStack(spacing: 12) {
                                         ZStack {
-                                            RoundedRectangle(cornerRadius: 8)
+                                            RoundedRectangle(cornerRadius: 12, style: .continuous)
                                                 .fill(Color.mediTealSoft)
                                                 .frame(width: 36, height: 36)
                                             Image(systemName: "doc.text")
@@ -532,8 +532,8 @@ struct TemplatePickerSheet: View {
                                     }
                                     .padding(12)
                                     .background(Color.mediSurface)
-                                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.mediBorder, lineWidth: 0.5))
+                                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.mediBorder, lineWidth: 0.5))
                                 }
                                 .buttonStyle(MediPressStyle())
                             }
@@ -655,8 +655,8 @@ struct NewPrescriptionView: View {
                             .foregroundStyle(Color.mediTeal)
                             .padding(14)
                             .background(Color.mediTealSoft)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.mediTeal.opacity(0.2), lineWidth: 0.5))
+                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.mediTeal.opacity(0.2), lineWidth: 0.5))
                         }
                         
                         // Paciente
@@ -680,8 +680,8 @@ struct NewPrescriptionView: View {
                                 }
                                 .padding(14)
                                 .background(Color.mediBgSoft)
-                                .clipShape(RoundedRectangle(cornerRadius: 10))
-                                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.mediBorder, lineWidth: 0.5))
+                                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.mediBorder, lineWidth: 0.5))
                             }
                             .mediErrorBorde(errorPaciente != nil)
                             if let e = errorPaciente {
@@ -754,8 +754,8 @@ struct NewPrescriptionView: View {
                                             .keyboardType(.decimalPad)
                                             .padding(14)
                                             .background(Color.mediBgSoft)
-                                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.mediBorder, lineWidth: 0.5))
+                                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.mediBorder, lineWidth: 0.5))
                                             .mediErrorBorde(ver(MediValida.cantidad(med.amount), med.amount) != nil)
                                     }
                                     .frame(maxWidth: .infinity)
@@ -781,8 +781,8 @@ struct NewPrescriptionView: View {
                                             }
                                             .padding(14)
                                             .background(Color.mediBgSoft)
-                                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.mediBorder, lineWidth: 0.5))
+                                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.mediBorder, lineWidth: 0.5))
                                         }
                                     }
                                     .frame(maxWidth: .infinity)
@@ -815,8 +815,8 @@ struct NewPrescriptionView: View {
                                         }
                                         .padding(14)
                                         .background(Color.mediBgSoft)
-                                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.mediBorder, lineWidth: 0.5))
+                                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.mediBorder, lineWidth: 0.5))
                                     }
                                 }
                                 if med.frequency == "Otro" {
@@ -849,8 +849,8 @@ struct NewPrescriptionView: View {
                                         }
                                         .padding(14)
                                         .background(Color.mediBgSoft)
-                                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.mediBorder, lineWidth: 0.5))
+                                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.mediBorder, lineWidth: 0.5))
                                     }
                                 }
                                 if med.duration == "Otro" {
@@ -868,8 +868,8 @@ struct NewPrescriptionView: View {
                                         .font(.system(size: 15))
                                         .padding(14)
                                         .background(Color.mediBgSoft)
-                                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.mediBorder, lineWidth: 0.5))
+                                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.mediBorder, lineWidth: 0.5))
                                 }
 
                                 HStack(spacing: 12) {
@@ -895,8 +895,8 @@ struct NewPrescriptionView: View {
                                             }
                                             .padding(14)
                                             .background(Color.mediBgSoft)
-                                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.mediBorder, lineWidth: 0.5))
+                                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.mediBorder, lineWidth: 0.5))
                                         }
                                     }
                                     .frame(maxWidth: .infinity)
@@ -911,8 +911,8 @@ struct NewPrescriptionView: View {
                                             .font(.system(size: 15))
                                             .padding(14)
                                             .background(Color.mediBgSoft)
-                                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.mediBorder, lineWidth: 0.5))
+                                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.mediBorder, lineWidth: 0.5))
                                     }
                                     .frame(maxWidth: .infinity)
                                 }
@@ -946,8 +946,8 @@ struct NewPrescriptionView: View {
                         }
                         .padding(14)
                         .background(Color.mediSurface)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.mediBorder, lineWidth: 0.5))
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.mediBorder, lineWidth: 0.5))
                         
                         Button {
                             withAnimation(.snappy) { intento = true; errorEmision = nil }

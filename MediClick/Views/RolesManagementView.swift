@@ -214,8 +214,8 @@ struct RoleStatPill: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 14)
         .background(color.opacity(0.06))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(color.opacity(0.12), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(color.opacity(0.12), lineWidth: 1))
     }
 }
 
@@ -302,7 +302,7 @@ struct MemberDetailSheet: View {
                                                     ? Color.mediTeal
                                                     : Color.mediBgSoft
                                                 )
-                                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                                             
                                             VStack(alignment: .leading, spacing: 2) {
                                                 Text(role.name)
@@ -325,9 +325,9 @@ struct MemberDetailSheet: View {
                                         }
                                         .padding(10)
                                         .background(isSelected ? Color.mediCyan.opacity(0.06) : Color.clear)
-                                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                                         .overlay(
-                                            RoundedRectangle(cornerRadius: 10)
+                                            RoundedRectangle(cornerRadius: 14, style: .continuous)
                                                 .stroke(isSelected ? Color.mediCyan.opacity(0.3) : Color.clear, lineWidth: 1)
                                         )
                                     }

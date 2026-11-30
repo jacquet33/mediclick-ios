@@ -79,8 +79,8 @@ struct MedicamentoSearchSheet: View {
                     }
                     .padding(14)
                     .background(Color.mediSurface)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.mediTeal, lineWidth: 1.2))
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color.mediTeal, lineWidth: 1.2))
                     .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 6)
 
                     ScrollView {
@@ -187,8 +187,8 @@ struct MedicamentoSearchSheet: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(generico ? Color.mediSuccessSoft : Color.mediSurface)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.mediBorder.opacity(0.6), lineWidth: 0.5))
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Color.mediBorder.opacity(0.6), lineWidth: 0.5))
         .contentShape(Rectangle())
     }
 }
@@ -224,7 +224,7 @@ struct PresentacionesView: View {
                             .font(.system(size: 13)).foregroundStyle(Color.mediTextMuted)
                     }
                     .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.mediSurface).clipShape(RoundedRectangle(cornerRadius: 14))
+                    .background(Color.mediSurface).clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
 
                     Text("ELEGÍ LA PRESENTACIÓN").font(.system(size: 11, weight: .bold)).tracking(0.6)
                         .foregroundStyle(Color.mediTextMuted).padding(.top, 8).padding(.leading, 4)
@@ -246,8 +246,8 @@ struct PresentacionesView: View {
                             }
                             .padding(14)
                             .background(Color.mediSurface)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.mediBorder.opacity(0.6), lineWidth: 0.5))
+                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.mediBorder.opacity(0.6), lineWidth: 0.5))
                         }
                     }
                     Button {
@@ -258,7 +258,7 @@ struct PresentacionesView: View {
                             Text("La escribís vos en la receta").font(.system(size: 12)).foregroundStyle(Color.mediTextMuted)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading).padding(14)
-                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.mediBorder, style: StrokeStyle(lineWidth: 1, dash: [4])))
+                        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.mediBorder, style: StrokeStyle(lineWidth: 1, dash: [4])))
                     }
                     .foregroundStyle(Color.mediText)
                 }
@@ -354,8 +354,8 @@ struct CoberturaCard: View {
         }
         .padding(14)
         .background(Color.mediBgSoft)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.mediBorder, lineWidth: 0.5))
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color.mediBorder, lineWidth: 0.5))
         .task(id: patient.id) { await cargarPlan() }
         .sheet(isPresented: $editando) {
             EditarCoberturaSheet(patient: patient, plan: plan) { nuevoPlan in plan = nuevoPlan }

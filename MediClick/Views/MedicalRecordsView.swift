@@ -168,8 +168,8 @@ struct MedicalRecordsListView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
                 .background(Color.mediTeal.opacity(0.08))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.mediTeal.opacity(0.2), lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.mediTeal.opacity(0.2), lineWidth: 1))
             }
             .buttonStyle(MediPressStyle())
 
@@ -257,8 +257,8 @@ struct MedicalRecordsListView: View {
         }
         .padding(14)
         .background(Color.mediSurface)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.mediBorder, lineWidth: 0.5))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.mediBorder, lineWidth: 0.5))
     }
 
     private func vitalDot(_ color: Color) -> some View {
@@ -496,8 +496,8 @@ struct MedicalRecordDetailView: View {
                             }
                             .padding(14)
                             .background(Color.mediDanger.opacity(0.04))
-                            .clipShape(RoundedRectangle(cornerRadius: 14))
-                            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.mediDanger.opacity(0.15), lineWidth: 0.5))
+                            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color.mediDanger.opacity(0.15), lineWidth: 0.5))
                         }
                     }
                     .padding(20)
@@ -553,7 +553,7 @@ struct MedicalRecordDetailView: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
         .background(color.opacity(0.06))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     @ViewBuilder
@@ -701,7 +701,7 @@ struct NewMedicalRecordView: View {
                                 .padding(10)
                                 .frame(maxWidth: .infinity)
                                 .background(Color.mediDanger.opacity(0.06))
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                         }
 
                         // Save button
@@ -919,7 +919,7 @@ struct NewMedicalRecordView: View {
                 .padding(.vertical, 6)
                 .padding(.horizontal, 10)
                 .background(isSelected ? Color.mediPrimary.opacity(0.06) : Color.clear)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
             .buttonStyle(MediPressStyle())
 
@@ -938,8 +938,8 @@ struct NewMedicalRecordView: View {
             .font(.system(size: 13))
             .padding(8)
             .background(Color.mediSurface)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.mediBorder, lineWidth: 0.5))
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.mediBorder, lineWidth: 0.5))
             .padding(.leading, 34)
     }
 
@@ -985,7 +985,7 @@ struct NewMedicalRecordView: View {
                 .padding(.vertical, 6)
                 .padding(.horizontal, 10)
                 .background(isSelected ? Color.mediTeal.opacity(0.06) : Color.clear)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
             .buttonStyle(MediPressStyle())
 
@@ -1004,8 +1004,8 @@ struct NewMedicalRecordView: View {
             .font(.system(size: 13))
             .padding(8)
             .background(Color.mediSurface)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.mediBorder, lineWidth: 0.5))
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.mediBorder, lineWidth: 0.5))
             .padding(.leading, 34)
     }
 
@@ -1093,7 +1093,7 @@ struct NewMedicalRecordView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
             .background(Color.mediPrimary)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private var cie10ResultsList: some View {
@@ -1112,8 +1112,8 @@ struct NewMedicalRecordView: View {
             }
         }
         .background(Color.mediSurface)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.mediBorder, lineWidth: 0.5))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.mediBorder, lineWidth: 0.5))
     }
 
     private func cie10ResultRow(_ code: CIE10Code) -> some View {
@@ -1153,7 +1153,7 @@ struct NewMedicalRecordView: View {
         }
         .padding(10)
         .background(Color.mediSuccess.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private var diagnosisSecondary: some View {
@@ -1167,8 +1167,8 @@ struct NewMedicalRecordView: View {
                 .scrollContentBackground(.hidden)
                 .padding(8)
                 .background(Color.mediSurface)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.mediBorder, lineWidth: 0.5))
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.mediBorder, lineWidth: 0.5))
         }
     }
 
@@ -1239,13 +1239,13 @@ struct NewMedicalRecordView: View {
                 .scrollContentBackground(.hidden)
                 .padding(8)
                 .background(Color.mediSurface)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.mediDanger.opacity(0.2), lineWidth: 0.5))
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.mediDanger.opacity(0.2), lineWidth: 0.5))
         }
         .padding(14)
         .background(Color.mediDanger.opacity(0.03))
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.mediDanger.opacity(0.1), lineWidth: 0.5))
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color.mediDanger.opacity(0.1), lineWidth: 0.5))
     }
 
     // MARK: - Helpers
@@ -1281,7 +1281,7 @@ struct NewMedicalRecordView: View {
                 .scrollContentBackground(.hidden)
                 .padding(8)
                 .background(Color.mediSurface)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .overlay(
                     Group {
                         if text.wrappedValue.isEmpty && !placeholder.isEmpty {
@@ -1295,7 +1295,7 @@ struct NewMedicalRecordView: View {
                     },
                     alignment: .topLeading
                 )
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.mediBorder, lineWidth: 0.5))
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.mediBorder, lineWidth: 0.5))
         }
     }
 
@@ -1316,8 +1316,8 @@ struct NewMedicalRecordView: View {
                 .keyboardType(keyboard)
                 .padding(8)
                 .background(Color.mediSurface)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.mediBorder, lineWidth: 0.5))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.mediBorder, lineWidth: 0.5))
         }
     }
 
@@ -1647,9 +1647,9 @@ struct ChipToggle: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
                 .background(isSelected ? Color.mediPrimary : Color.mediSurface)
-                .clipShape(RoundedRectangle(cornerRadius: 20))
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 20)
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
                         .stroke(isSelected ? Color.clear : Color.mediBorder, lineWidth: 0.5)
                 )
         }

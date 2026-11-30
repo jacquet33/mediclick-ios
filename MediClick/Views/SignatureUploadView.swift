@@ -97,11 +97,11 @@ struct SignatureUploadView: View {
     private var previewBackground: some View {
         let dashedStroke = StrokeStyle(lineWidth: 1, dash: [6, 4])
         let borderColor: Color = Color.mediPrimary.opacity(0.3)
-        return RoundedRectangle(cornerRadius: 16)
+        return RoundedRectangle(cornerRadius: 20, style: .continuous)
             .fill(Color.white)
             .frame(height: 160)
             .overlay(
-                RoundedRectangle(cornerRadius: 16)
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .strokeBorder(style: dashedStroke)
                     .foregroundStyle(borderColor)
             )
@@ -226,7 +226,7 @@ struct SignatureUploadView: View {
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(color.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     // MARK: - Helpers

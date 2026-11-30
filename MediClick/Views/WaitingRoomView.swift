@@ -210,7 +210,7 @@ struct WRStatBubble: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
         .background(Color.mediSurface)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .shadow(color: color.opacity(0.08), radius: 8, y: 3)
     }
 }
@@ -240,7 +240,7 @@ struct WRPatientCard: View {
                     }
                 }()
                 
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(bg.opacity(0.12))
                     .frame(width: 40, height: 40)
                 

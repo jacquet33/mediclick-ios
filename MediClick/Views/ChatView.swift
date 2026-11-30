@@ -129,9 +129,9 @@ struct ChatView: View {
                         .lineLimit(1...4)
                         .padding(14)
                         .background(Color.white.opacity(0.8))
-                        .clipShape(RoundedRectangle(cornerRadius: 22))
+                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                         .overlay(
-                            RoundedRectangle(cornerRadius: 22)
+                            RoundedRectangle(cornerRadius: 22, style: .continuous)
                                 .stroke(LinearGradient.mediBorder, lineWidth: 1)
                         )
                     
@@ -224,9 +224,9 @@ struct MessageBubblePro: View {
                         }
                     )
                     .foregroundStyle(isDoctor ? .white : Color.mediText)
-                    .clipShape(RoundedRectangle(cornerRadius: 18))
+                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 18)
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
                             .stroke(isDoctor ? .white.opacity(0.2) : Color.mediPrimary.opacity(0.12), lineWidth: 1)
                     )
                     .shadow(color: isDoctor ? .mediCyan.opacity(0.25) : .mediPrimary.opacity(0.06), radius: 8, y: 3)

@@ -72,12 +72,12 @@ struct MediDayPicker: View {
                                 .frame(maxWidth: .infinity, minHeight: 38)
                                 .foregroundStyle(sel ? Color.white : (ok ? Color.mediText : Color.mediTextMuted.opacity(0.45)))
                                 .background(
-                                    RoundedRectangle(cornerRadius: 10)
+                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
                                         .fill(sel ? Color.mediPrimary : Color.clear)
                                 )
                                 .overlay(
                                     cal.isDateInToday(d) && !sel
-                                    ? RoundedRectangle(cornerRadius: 10).stroke(Color.mediPrimary.opacity(0.4), lineWidth: 1) : nil
+                                    ? RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.mediPrimary.opacity(0.4), lineWidth: 1) : nil
                                 )
                         }
                         .buttonStyle(MediPressStyle())

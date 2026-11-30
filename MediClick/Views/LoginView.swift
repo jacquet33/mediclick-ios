@@ -46,7 +46,7 @@ struct LoginView: View {
                         }
                         .signInWithAppleButtonStyle(.black)
                         .frame(height: 52)
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                         .shadow(color: .black.opacity(0.15), radius: 10, y: 4)
                         
                         Button {
@@ -62,9 +62,9 @@ struct LoginView: View {
                             }
                             .frame(maxWidth: .infinity, minHeight: 52)
                             .background(Color.white)
-                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                             .overlay(
-                                RoundedRectangle(cornerRadius: 14)
+                                RoundedRectangle(cornerRadius: 18, style: .continuous)
                                     .stroke(LinearGradient.mediBorder, lineWidth: 1)
                             )
                             .shadow(color: .mediPrimary.opacity(0.12), radius: 12, y: 4)
@@ -103,7 +103,7 @@ struct LoginView: View {
                             .padding(10)
                             .frame(maxWidth: .infinity)
                             .background(Color.mediDanger.opacity(0.08))
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                         }
                         
                         Button {
@@ -307,7 +307,7 @@ struct RegisterView: View {
     private func fotoBox(titulo: String, data: Data?) -> some View {
         VStack(spacing: 8) {
             if let data, let img = UIImage(data: data) {
-                Image(uiImage: img).resizable().scaledToFill().frame(height: 140).clipped().clipShape(RoundedRectangle(cornerRadius: 12))
+                Image(uiImage: img).resizable().scaledToFill().frame(height: 140).clipped().clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             } else {
                 Image(systemName: "photo.badge.plus").font(.title2).foregroundStyle(Color.mediPrimary)
                     .frame(maxWidth: .infinity, minHeight: 110)
@@ -316,7 +316,7 @@ struct RegisterView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(10)
-        .background(RoundedRectangle(cornerRadius: 14).strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [6])).foregroundStyle(Color.mediTextSoft.opacity(0.5)))
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [6])).foregroundStyle(Color.mediTextSoft.opacity(0.5)))
     }
 
     private func jpeg(_ item: PhotosPickerItem?) async -> Data? {

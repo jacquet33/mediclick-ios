@@ -373,7 +373,7 @@ struct StatCard: View {
     var body: some View {
         VStack(spacing: 8) {
             ZStack {
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(color.opacity(0.12))
                     .frame(width: 36, height: 36)
                 Image(systemName: icon)
@@ -390,9 +390,9 @@ struct StatCard: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 14)
         .background(Color.mediSurface)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 14)
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .stroke(color.opacity(0.15), lineWidth: 1)
         )
         .shadow(color: color.opacity(0.08), radius: 8, y: 3)
@@ -906,7 +906,7 @@ struct PendingInvitationsView: View {
                                 VStack(alignment: .leading, spacing: 10) {
                                     HStack(spacing: 10) {
                                         ZStack {
-                                            RoundedRectangle(cornerRadius: 10)
+                                            RoundedRectangle(cornerRadius: 14, style: .continuous)
                                                 .fill(LinearGradient.medi([.mediCyan, .mediSky]))
                                                 .frame(width: 42, height: 42)
                                             Image(systemName: "building.2.fill")
@@ -998,7 +998,7 @@ struct OrgTypeCell: View {
                 let fill: LinearGradient = isSelected
                     ? LinearGradient.medi([.mediCyan, .mediSky])
                     : LinearGradient.medi([Color.mediTextMuted.opacity(0.12), Color.mediTextMuted.opacity(0.06)])
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(fill)
                     .frame(width: 42, height: 42)
                 Image(systemName: icon)
@@ -1012,9 +1012,9 @@ struct OrgTypeCell: View {
         .padding(12)
         .frame(maxWidth: .infinity)
         .background(isSelected ? Color.mediCyan.opacity(0.06) : Color.clear)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .stroke(isSelected ? Color.mediCyan.opacity(0.4) : Color.clear, lineWidth: 1.5)
         )
     }

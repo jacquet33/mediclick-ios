@@ -17,6 +17,7 @@ struct CierreConsultaView: View {
     @State private var enviar = true
     @State private var consentimiento = false
     @State private var telefono = ""
+    @State private var recordar: Int = 0
     @State private var guardando = false
     @State private var error: String?
 
@@ -26,7 +27,7 @@ struct CierreConsultaView: View {
     struct Resultado: Decodable { let ok: Bool?; let resumenEnviado: Bool?; let error: String? }
     struct Cuerpo: Encodable {
         let loQueVimos: String; let indicaciones: String; let controlFecha: String?
-        let enviar: Bool; let consentimiento: Bool; let telefono: String?
+        let enviar: Bool; let consentimiento: Bool; let telefono: String?; let recordarEnDias: Int?
     }
 
     private static let iso: DateFormatter = { let f = DateFormatter(); f.calendar = Calendar(identifier: .gregorian); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"; return f }()
@@ -98,7 +99,19 @@ struct CierreConsultaView: View {
                 }
                 .mediAparecer(3)
 
-                whatsapp.mediAparecer(4)
+                VStack(alignment: .leading, spacing: 8) {
+                    etiqueta("Avisarme si no vuelve")
+                    Picker("Avisarme si no vuelve", selection: $recordar) {
+                        Text("No").tag(0); Text("1 mes").tag(30); Text("3 meses").tag(90); Text("6 meses").tag(180)
+                    }
+                    .pickerStyle(.segmented)
+                    if recordar > 0 {
+                        Text("Si en ese tiempo no saca turno ni te escribe, te llega una notificación.").font(.system(size: 12)).foregroundStyle(Color.mediTextMuted)
+                    }
+                }
+                .mediAparecer(4)
+
+                whatsapp.mediAparecer(5)
 
                 if let error {
                     Text(error).font(.system(size: 13)).foregroundStyle(Color.mediDanger)
@@ -146,7 +159,7 @@ struct CierreConsultaView: View {
                     TextField("Celular del paciente", text: $telefono)
                         .keyboardType(.phonePad)
                         .font(.system(size: 15))
-                        .padding(10).background(Color.mediBgSoft).clipShape(RoundedRectangle(cornerRadius: 10))
+                        .padding(10).background(Color.mediBgSoft).clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     if datos?.consentimiento == true {
                         Label(datos?.consentimientoOrigen == "reserva" ? "El paciente lo aceptó al reservar el turno" : "El paciente lo aceptó en el consultorio", systemImage: "checkmark.shield")
                             .font(.system(size: 12)).foregroundStyle(Color.mediTextSoft)
@@ -164,8 +177,8 @@ struct CierreConsultaView: View {
         }
         .padding(14)
         .background(Color.mediSurface)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.mediBorder.opacity(0.5), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color.mediBorder.opacity(0.5), lineWidth: 1))
     }
 
     private func etiqueta(_ t: String) -> some View {
@@ -183,8 +196,8 @@ struct CierreConsultaView: View {
             }
             .padding(8)
             .background(Color.mediSurface)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.mediBorder.opacity(0.6), lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.mediBorder.opacity(0.6), lineWidth: 1))
         }
     }
 
@@ -224,7 +237,7 @@ struct CierreConsultaView: View {
                 return
             }
             let cuerpo = Cuerpo(loQueVimos: loQueVimos, indicaciones: indicaciones, controlFecha: control.map { Self.iso.string(from: $0) },
-                                enviar: mandar, consentimiento: consentimiento, telefono: mandar ? telefono : nil)
+                                enviar: mandar, consentimiento: consentimiento, telefono: mandar ? telefono : nil, recordarEnDias: recordar > 0 ? recordar : nil)
             let r: Resultado = try await APIClient.shared.post("/api/v1/seguimiento/turno/\(appointmentId)", body: cuerpo)
             await MainActor.run {
                 if mandar && r.resumenEnviado != true {

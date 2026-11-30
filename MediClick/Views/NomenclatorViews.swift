@@ -63,7 +63,7 @@ struct NomenclatorCard: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 10)
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .fill(LinearGradient.medi(
                             nomenclator.isCurrent
                             ? [.mediSuccess, Color(red: 0.10, green: 0.65, blue: 0.48)]
@@ -126,7 +126,7 @@ struct NomenclatorCard: View {
                 .padding(.vertical, 7)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color.mediWarning.opacity(0.09))
-                .clipShape(RoundedRectangle(cornerRadius: 9))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
 
             Button {
@@ -187,9 +187,9 @@ struct CreateNomenclatorView: View {
                                 }
                                 .padding(16)
                                 .background(Color.white.opacity(0.7))
-                                .clipShape(RoundedRectangle(cornerRadius: 14))
+                                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                                 .overlay(
-                                    RoundedRectangle(cornerRadius: 14)
+                                    RoundedRectangle(cornerRadius: 18, style: .continuous)
                                         .stroke(Color.mediPrimary.opacity(0.15), lineWidth: 1)
                                 )
                             }
@@ -370,7 +370,7 @@ struct ImportSheetView: View {
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color.mediBgSoft.opacity(0.6))
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
 
             Button {

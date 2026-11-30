@@ -79,7 +79,15 @@ extension Font {
 
 struct MediBackground: View {
     var body: some View {
-        Color.mediBg.ignoresSafeArea()
+        ZStack(alignment: .top) {
+            Color.mediBg
+            // Resplandor verde suave arriba
+            RadialGradient(colors: [Color(hex: "DFF0D8").opacity(0.9), Color.mediBg.opacity(0)], center: .topLeading, startRadius: 0, endRadius: 420)
+                .frame(height: 420)
+            RadialGradient(colors: [Color(hex: "A8D1AC").opacity(0.25), .clear], center: .topTrailing, startRadius: 0, endRadius: 300)
+                .frame(height: 300)
+        }
+        .ignoresSafeArea()
     }
 }
 
@@ -92,11 +100,12 @@ struct MediCard: ViewModifier {
         content
             .padding(padding)
             .background(Color.mediSurface)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .stroke(Color.mediBorder, lineWidth: 0.5)
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .stroke(Color.mediBorder.opacity(0.7), lineWidth: 0.6)
             )
+            .shadow(color: Color(hex: "1F5130").opacity(0.07), radius: 14, y: 6)
             .mediScrollReveal()
     }
 }
@@ -104,17 +113,18 @@ struct MediCard: ViewModifier {
 // Legacy alias
 struct MediElevatedCard: ViewModifier {
     var padding: CGFloat = 16
-    var radius: CGFloat = 16
+    var radius: CGFloat = 22
     
     func body(content: Content) -> some View {
         content
             .padding(padding)
             .background(Color.mediSurface)
-            .clipShape(RoundedRectangle(cornerRadius: radius))
+            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: radius)
-                    .stroke(Color.mediBorder, lineWidth: 0.5)
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .stroke(Color.mediBorder.opacity(0.7), lineWidth: 0.6)
             )
+            .shadow(color: Color(hex: "1F5130").opacity(0.07), radius: 14, y: 6)
             .mediScrollReveal()
     }
 }
@@ -136,15 +146,17 @@ struct MediButtonStyle: ButtonStyle {
     
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 15, weight: .medium))
-            .frame(maxWidth: .infinity, minHeight: 50)
-            .background(isSecondary ? Color.mediBgSoft : Color.mediPrimary)
-            .foregroundStyle(isSecondary ? Color.mediText : .white)
-            .clipShape(RoundedRectangle(cornerRadius: 999))
-            .overlay(
-                RoundedRectangle(cornerRadius: 999)
-                    .stroke(isSecondary ? Color.mediBorder : .clear, lineWidth: 0.5)
-            )
+            .font(.system(size: 15, weight: .semibold))
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background {
+                if isSecondary { Color(hex: "DFF0D8") }
+                else if colors.count > 1 || colors.first != .mediPrimary { LinearGradient.medi(colors.count > 1 ? colors : [colors[0], colors[0].opacity(0.85)]) }
+                else { LinearGradient.mediHero }
+            }
+            .foregroundStyle(isSecondary ? Color(hex: "1F5130") : .white)
+            .clipShape(Capsule())
+            .overlay(Capsule().stroke(isSecondary ? Color(hex: "A8D1AC").opacity(0.6) : .white.opacity(0.18), lineWidth: 0.8))
+            .shadow(color: isSecondary ? .clear : Color(hex: "1F5130").opacity(0.28), radius: 12, y: 6)
             .opacity(configuration.isPressed ? 0.9 : 1)
             .scaleEffect(configuration.isPressed ? 0.96 : 1)
             .animation(.spring(response: 0.28, dampingFraction: 0.6), value: configuration.isPressed)
@@ -158,9 +170,10 @@ struct MediTealButtonStyle: ButtonStyle {
         configuration.label
             .font(.system(size: 15, weight: .medium))
             .frame(maxWidth: .infinity, minHeight: 50)
-            .background(Color.mediTeal)
+            .background(LinearGradient.medi([Color(hex: "3C763D"), Color(hex: "275D2B")]))
             .foregroundStyle(.white)
-            .clipShape(RoundedRectangle(cornerRadius: 999))
+            .clipShape(Capsule())
+            .shadow(color: Color(hex: "1F5130").opacity(0.25), radius: 10, y: 5)
             .opacity(configuration.isPressed ? 0.9 : 1)
             .scaleEffect(configuration.isPressed ? 0.96 : 1)
             .animation(.spring(response: 0.28, dampingFraction: 0.6), value: configuration.isPressed)
@@ -186,8 +199,9 @@ struct MediAvatar: View {
     var body: some View {
         ZStack {
             Circle()
-                .fill(color)
+                .fill(color == .mediTeal ? AnyShapeStyle(LinearGradient.mediHero) : AnyShapeStyle(color))
                 .frame(width: size, height: size)
+                .overlay(Circle().stroke(Color(hex: "DFF0D8"), lineWidth: size > 40 ? 3 : 2))
             Text(initials)
                 .font(.system(size: size * 0.35, weight: .medium))
                 .foregroundStyle(.white)
@@ -237,8 +251,10 @@ struct MediSectionHeader: View {
         HStack(spacing: 8) {
             if !icon.isEmpty {
                 Image(systemName: icon)
-                    .font(.system(size: 14))
-                    .foregroundStyle(Color.mediTextMuted)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Color(hex: "3C763D"))
+                    .frame(width: 24, height: 24)
+                    .background(Color(hex: "DFF0D8"), in: Circle())
             }
             Text(title.uppercased())
                 .font(.system(size: 11, weight: .medium))
@@ -316,11 +332,12 @@ struct MediTextField: View {
                 }
             }
             .font(.system(size: 15))
-            .padding(14)
-            .background(Color.mediBgSoft)
-            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .padding(15)
+            .background(Color.white)
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .shadow(color: isFocused ? Color(hex: "3C763D").opacity(0.15) : .clear, radius: 8)
             .overlay(
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .stroke(error != nil ? Color.mediDanger : (isFocused ? Color.mediTeal : Color.mediBorder),
                             lineWidth: error != nil ? 1.2 : (isFocused ? 1 : 0.5))
             )
@@ -379,7 +396,7 @@ extension LinearGradient {
     static func medi(_ colors: [Color] = [.mediTeal]) -> LinearGradient {
         LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
     }
-    static var mediHero: LinearGradient { medi([Color(hex: "7B91F5"), .mediTeal]) }
+    static var mediHero: LinearGradient { medi([Color(hex: "2E7240"), Color(hex: "1F5130"), Color(hex: "163D24")]) }
     static var mediBorder: LinearGradient { medi([Color.mediBorder]) }  // Arena rosada
     static var mediShine: LinearGradient {
         LinearGradient(colors: [.white.opacity(0.08), .clear], startPoint: .top, endPoint: .bottom)

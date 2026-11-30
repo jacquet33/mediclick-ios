@@ -132,8 +132,8 @@ struct BatchDetailView: View {
         }
         .padding(20)
         .background(ZStack { LinearGradient.mediHero; LinearGradient.mediShine })
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(.white.opacity(0.25), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(.white.opacity(0.25), lineWidth: 1))
         .shadow(color: .mediPrimary.opacity(0.3), radius: 18, y: 8)
     }
 
@@ -291,7 +291,7 @@ struct LineCard: View {
                 withAnimation(.spring(response: 0.3)) { expanded.toggle() }
             } label: {
                 HStack(spacing: 12) {
-                    RoundedRectangle(cornerRadius: 2)
+                    RoundedRectangle(cornerRadius: 2, style: .continuous)
                         .fill(accent)
                         .frame(width: 3, height: 40)
 
@@ -363,7 +363,7 @@ struct LineCard: View {
                         .padding(11)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(accent.opacity(0.07))
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
 
                     Button(role: .destructive, action: onDelete) {
@@ -377,9 +377,9 @@ struct LineCard: View {
             }
         }
         .background(Color.mediSurface)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 14)
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .stroke(item.isBlocked ? accent.opacity(0.3) : Color.mediPrimary.opacity(0.12),
                         lineWidth: item.isBlocked ? 1.5 : 1)
         )

@@ -98,6 +98,14 @@ struct MoreView: View {
                             MediSectionHeader(title: "Gestión", icon: "briefcase.fill")
 
                             NavigationLink {
+                                SeguimientoView()
+                            } label: {
+                                MoreRow(icon: "heart.text.square.fill", title: "Seguimiento de pacientes",
+                                        subtitle: "Respuestas, avisos y pacientes que vuelven", color: .mediSuccess)
+                            }
+                            .buttonStyle(MediPressStyle())
+
+                            NavigationLink {
                                 ChatListView()
                             } label: {
                                 MoreRow(icon: "message.fill", title: "Mensajes",
@@ -257,7 +265,7 @@ struct MoreRow: View {
     var body: some View {
         HStack(spacing: 12) {
             ZStack {
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(LinearGradient.medi([color.opacity(0.18), color.opacity(0.07)]))
                     .frame(width: 40, height: 40)
                     .shadow(color: color.opacity(0.2), radius: 4, y: 2)

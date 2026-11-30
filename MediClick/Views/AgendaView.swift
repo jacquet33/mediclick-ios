@@ -628,9 +628,9 @@ struct DayChip: View {
                     }
                 }
             )
-            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 14)
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .stroke(isSelected ? .white.opacity(0.3) : (isToday ? Color.mediCyan.opacity(0.5) : Color.mediPrimary.opacity(0.12)),
                             lineWidth: isToday && !isSelected ? 1.5 : 1)
             )
@@ -688,7 +688,7 @@ struct AppointmentDetailView: View {
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 11)
                                     .background(Color.mediSuccess.opacity(0.1))
-                                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                             }
 
                             Button {
@@ -705,7 +705,7 @@ struct AppointmentDetailView: View {
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 11)
                                     .background(Color(hex: "25D366").opacity(0.1))
-                                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                             }
                         }
                         .mediElevated(padding: 14)
@@ -723,7 +723,7 @@ struct AppointmentDetailView: View {
                             .frame(maxWidth: .infinity)
                             .padding(12)
                             .background(Color.mediWarning.opacity(0.08))
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                         }
                         if appointment.status == "pending_approval" {
                             Button {
@@ -840,9 +840,9 @@ struct NewAppointmentView: View {
                                 }
                                 .padding(16)
                                 .background(Color.white.opacity(0.7))
-                                .clipShape(RoundedRectangle(cornerRadius: 14))
+                                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                                 .overlay(
-                                    RoundedRectangle(cornerRadius: 14)
+                                    RoundedRectangle(cornerRadius: 18, style: .continuous)
                                         .stroke(Color.mediPrimary.opacity(0.15), lineWidth: 1)
                                 )
                             }

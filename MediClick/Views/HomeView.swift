@@ -81,8 +81,8 @@ struct HomeView: View {
                         }
                         .padding(22)
                         .background(ZStack { LinearGradient.mediHero; LinearGradient.mediShine; MediAura() })
-                        .clipShape(RoundedRectangle(cornerRadius: 22))
-                        .overlay(RoundedRectangle(cornerRadius: 22).stroke(.white.opacity(0.25), lineWidth: 1))
+                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(.white.opacity(0.25), lineWidth: 1))
                         .shadow(color: .mediPrimary.opacity(0.35), radius: 22, y: 10)
                         .mediAparecer(0)
                         
@@ -90,13 +90,13 @@ struct HomeView: View {
                         LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 12) {
                             Button { selectedTab = 1 } label: {
                                 StatCardPro(icon: "calendar.badge.clock", title: "Turnos hoy",
-                                            value: "\(todayAppointments.count)", colors: [.mediCyan, .mediSky])
+                                            value: "\(todayAppointments.count)", colors: [Color(hex: "2E7240"), Color(hex: "7FB685")])
                             }.buttonStyle(MediPressStyle()).mediAparecer(1)
                             
                             Button { selectedTab = 2 } label: {
                                 StatCardPro(icon: "person.2.fill", title: "Pacientes",
                                             value: "\(patients.count)",
-                                            colors: [.mediSuccess, Color(red: 0.10, green: 0.65, blue: 0.48)])
+                                            colors: [Color(hex: "3C763D"), Color(hex: "275D2B")])
                             }.buttonStyle(MediPressStyle()).mediAparecer(2)
                             
                             Button { selectedTab = 3 } label: {
@@ -128,6 +128,24 @@ struct HomeView: View {
                                 .opacity(PlataformaConfig.shared.recetas ? 1 : 0.6)
                             }
                         }
+
+                        NavigationLink { SeguimientoView() } label: {
+                            HStack(spacing: 14) {
+                                Image(systemName: "heart.text.square.fill").font(.system(size: 22)).foregroundStyle(.white)
+                                    .frame(width: 48, height: 48).background(LinearGradient.mediHero, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text("Seguimiento de pacientes").font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.mediText)
+                                    Text("Quién respondió, avisos programados y pacientes que vuelven").font(.system(size: 12)).foregroundStyle(Color.mediTextSoft).lineLimit(2)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(hex: "3C763D"))
+                            }
+                            .padding(14)
+                            .background(Color(hex: "DFF0D8").opacity(0.55), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Color(hex: "A8D1AC").opacity(0.6), lineWidth: 0.8))
+                        }
+                        .buttonStyle(MediPressStyle())
+                        .mediAparecer(5)
                         
                         // Appointments
                         VStack(alignment: .leading, spacing: 14) {
@@ -229,7 +247,7 @@ struct QuickAction: View {
         Button { rebote += 1; action() } label: {
             VStack(spacing: 8) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 14)
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
                         .fill(LinearGradient.medi(colors.map { $0.opacity(0.15) }))
                         .frame(width: 52, height: 52)
                     Image(systemName: icon)
@@ -244,8 +262,8 @@ struct QuickAction: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
             .background(Color.white.opacity(0.8))
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(LinearGradient.mediBorder, lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(LinearGradient.mediBorder, lineWidth: 1))
             .shadow(color: .mediPrimary.opacity(0.08), radius: 10, y: 4)
         }
         .buttonStyle(MediPressStyle())
@@ -261,7 +279,7 @@ struct StatCardPro: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             ZStack {
-                RoundedRectangle(cornerRadius: 8)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill((colors.first ?? .mediTeal).opacity(0.1))
                     .frame(width: 32, height: 32)
                 Image(systemName: icon)
@@ -283,8 +301,8 @@ struct StatCardPro: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
         .background(Color.mediSurface)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.mediBorder, lineWidth: 0.5))
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color.mediBorder, lineWidth: 0.5))
     }
 }
 
@@ -304,7 +322,7 @@ struct AppointmentRowPro: View {
                 LinearGradient.medi(MediStatus.gradient(for: appointment.status))
                 LinearGradient.mediShine
             })
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .shadow(color: MediStatus.color(for: appointment.status).opacity(0.3), radius: 8, y: 3)
             
             VStack(alignment: .leading, spacing: 5) {

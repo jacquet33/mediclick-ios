@@ -60,7 +60,7 @@ struct BookingSettingsView: View {
                         VStack(spacing: 14) {
                             HStack(spacing: 12) {
                                 ZStack {
-                                    RoundedRectangle(cornerRadius: 12)
+                                    RoundedRectangle(cornerRadius: 16, style: .continuous)
                                         .fill(LinearGradient.medi(isEnabled ? [.mediSuccess, .mediCyan] : [.mediTextMuted, .mediTextMuted]))
                                         .frame(width: 46, height: 46)
                                     Image(systemName: "link")
@@ -108,7 +108,7 @@ struct BookingSettingsView: View {
                                     }
                                     .padding(12)
                                     .background(Color.mediBgSoft.opacity(0.6))
-                                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                                     
                                     Text("Pegá este link en tu bio de Instagram o WhatsApp")
                                         .font(.caption2)
@@ -459,7 +459,7 @@ struct ModeOption: View {
         Button { withAnimation(.spring(response: 0.3)) { selected = id } } label: {
             HStack(spacing: 12) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 10)
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .fill(isSelected ? LinearGradient.medi(colors)
                                          : LinearGradient.medi([.mediTextMuted.opacity(0.15), .mediTextMuted.opacity(0.08)]))
                         .frame(width: 40, height: 40)
@@ -490,7 +490,7 @@ struct ModeOption: View {
             }
             .padding(12)
             .background(isSelected ? colors.first!.opacity(0.06) : Color.clear)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(MediPressStyle())
     }
