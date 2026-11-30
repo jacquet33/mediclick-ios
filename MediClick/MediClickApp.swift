@@ -46,9 +46,9 @@ struct MediClickApp: App {
     
     init() {
         // ── Navigation bar appearance ──────────────────────────
-        let tinta = UIColor(red: 0x16/255, green: 0x19/255, blue: 0x25/255, alpha: 1) // #161925
-        let crema = UIColor(red: 0xFF/255, green: 0xF7/255, blue: 0xF3/255, alpha: 1) // #FFF7F3
-        let textSoft = UIColor(red: 0x5A/255, green: 0x5D/255, blue: 0x6D/255, alpha: 1) // #5A5D6D
+        let tinta = UIColor(red: 0x1B/255, green: 0x2A/255, blue: 0x20/255, alpha: 1) // #1B2A20
+        let crema = UIColor(red: 0xF5/255, green: 0xF8/255, blue: 0xF4/255, alpha: 1) // #F5F8F4
+        let textSoft = UIColor(red: 0x4D/255, green: 0x5E/255, blue: 0x51/255, alpha: 1) // #4D5E51
 
         // Large title (scrolled to top)
         let largeTitleAttrs: [NSAttributedString.Key: Any] = [
