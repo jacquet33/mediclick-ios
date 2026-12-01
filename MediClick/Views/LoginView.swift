@@ -3,6 +3,9 @@ import PhotosUI
 import AuthenticationServices
 
 struct LoginView: View {
+    /// Ingreso con Apple y Google. Se vuelve a prender cuando el App ID tenga la capability "Sign in with Apple".
+    static let loginSocial = false
+
     @Environment(AuthManager.self) private var auth
     @State private var email = ""
     @State private var password = ""
@@ -28,7 +31,7 @@ struct LoginView: View {
                             .animation(.easeOut(duration: 0.5), value: animateLogo)
                         
                         (Text("TusRecetas").foregroundStyle(Color.mediText)
-                         + Text("Med").foregroundStyle(Color(red: 0.498, green: 0.561, blue: 0.369)))
+                         + Text("Med").foregroundStyle(Color(hex: "3C763D")))
                             .font(.system(size: 28, weight: .medium))
                         
                         Text("Turnos, historia clínica y recetas")
@@ -37,7 +40,8 @@ struct LoginView: View {
                     }
                     .onAppear { animateLogo = true }
                     
-                    // OAuth
+                    // OAuth (apagado en 1.3.0: falta habilitar Sign in with Apple en el App ID; Google sin Apple no lo acepta Apple, guía 4.8)
+                    if Self.loginSocial {
                     VStack(spacing: 12) {
                         SignInWithAppleButton(.signIn) { request in
                             request.requestedScopes = [.fullName, .email]
@@ -82,6 +86,7 @@ struct LoginView: View {
                         Rectangle()
                             .fill(LinearGradient.medi([.mediPrimary.opacity(0.25), .clear]))
                             .frame(height: 1)
+                    }
                     }
                     
                     // Form
