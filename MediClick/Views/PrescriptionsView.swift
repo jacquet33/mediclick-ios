@@ -562,6 +562,7 @@ struct NewPrescriptionView: View {
     @State private var diagnosis = ""
     @State private var diagnosisCode = ""
     @State private var daysValid = 30
+    @State private var validaDesde = Date()
     
     // Medication items (multiple)
     @State private var medications: [MedItem] = []
@@ -935,6 +936,16 @@ struct NewPrescriptionView: View {
                         }
                         .buttonStyle(MediButtonStyle())
                         
+                        // Fecha de inicio de vigencia (Res. 2214/2025)
+                        DatePicker("Válida desde", selection: $validaDesde, in: Calendar.current.startOfDay(for: Date())..., displayedComponents: .date)
+                            .font(.system(size: 14))
+                            .foregroundStyle(Color.mediText)
+                            .tint(Color.mediPrimary)
+                            .padding(14)
+                            .background(Color.mediSurface)
+                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.mediBorder, lineWidth: 0.5))
+
                         // Validez
                         HStack {
                             Text("Validez: \(daysValid) días")
@@ -1140,7 +1151,7 @@ struct NewPrescriptionView: View {
             let medicationName: String; let genericName: String?; let dosage: String; let frequency: String
             let duration: String?; let pharmaceuticalForm: String?; let presentation: String?
         }
-        struct RecetaReq: Encodable { let patientId: String; let diagnosis: String; let diagnosisCode: String?; let notes: String?; let items: [ItemReq] }
+        struct RecetaReq: Encodable { let patientId: String; let diagnosis: String; let diagnosisCode: String?; let notes: String?; let startsAt: String; let expiresInDays: Int; let items: [ItemReq] }
         struct RecetaResp: Decodable { let id: String; let verificationCode: String? }
 
         let meds = medications.filter { !$0.name.trimmingCharacters(in: .whitespaces).isEmpty }
@@ -1163,6 +1174,8 @@ struct NewPrescriptionView: View {
                 diagnosis: diagnosis.trimmingCharacters(in: .whitespaces),
                 diagnosisCode: diagnosisCode.isEmpty ? nil : MediValida.limpio(diagnosisCode).uppercased(),
                 notes: nil,
+                startsAt: DateFormatter.dateOnly.string(from: validaDesde),
+                expiresInDays: daysValid,
                 items: meds.map { m in
                     ItemReq(medicationName: m.name, genericName: m.genericName.isEmpty ? nil : m.genericName,
                             dosage: dosis(m), frequency: frec(m), duration: dur(m).isEmpty ? nil : dur(m),
@@ -1171,7 +1184,7 @@ struct NewPrescriptionView: View {
                 })
             let resp: RecetaResp = try await APIClient.shared.post("/api/v1/prescriptions", body: req)
 
-            let expiresAt = Calendar.current.date(byAdding: .day, value: daysValid, to: Date()) ?? Date()
+            let expiresAt = Calendar.current.date(byAdding: .day, value: daysValid, to: max(validaDesde, Date())) ?? Date()
             let rx = LocalPrescription(doctorId: UUID(), patient: patient, diagnosis: diagnosis, expiresAt: expiresAt)
             rx.diagnosisCode = diagnosisCode.isEmpty ? nil : MediValida.limpio(diagnosisCode).uppercased()
             rx.remoteId = UUID(uuidString: resp.id)

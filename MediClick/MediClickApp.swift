@@ -43,6 +43,7 @@ struct MediClickApp: App {
     
     let modelContainer: ModelContainer
     @State private var authManager = AuthManager()
+    @ObservedObject private var segundoFactor = SegundoFactorCenter.shared
     
     init() {
         // ── Navigation bar appearance ──────────────────────────
@@ -102,6 +103,7 @@ struct MediClickApp: App {
             if authManager.isAuthenticated {
                 AccesoApp { MainTabView() }
                     .environment(authManager)
+                    .sheet(isPresented: $segundoFactor.visible) { SegundoFactorSheet() }
                     .task {
                         // Pedir permiso de push al loguearse
                         await PushManager.shared.requestPermission()

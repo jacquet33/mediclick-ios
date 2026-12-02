@@ -4,6 +4,16 @@ import SwiftUI
 // Cada función devuelve el mensaje de error, o nil si el valor es válido.
 
 enum MediValida {
+    /// Política de contraseñas (Disp. 1/2025 DNSISA): 10+ caracteres con mayúscula, minúscula, número y símbolo
+    static func problemaClave(_ c: String) -> String? {
+        if c.count < 10 { return "La contraseña tiene que tener al menos 10 caracteres" }
+        if c.rangeOfCharacter(from: .uppercaseLetters) == nil { return "La contraseña necesita una mayúscula" }
+        if c.rangeOfCharacter(from: .lowercaseLetters) == nil { return "La contraseña necesita una minúscula" }
+        if c.rangeOfCharacter(from: .decimalDigits) == nil { return "La contraseña necesita un número" }
+        if c.rangeOfCharacter(from: CharacterSet.alphanumerics.inverted) == nil { return "La contraseña necesita un símbolo (! # $ % & * ?)" }
+        return nil
+    }
+
     static func digitos(_ s: String) -> String { s.filter(\.isNumber) }
     static func limpio(_ s: String) -> String { s.trimmingCharacters(in: .whitespacesAndNewlines) }
 

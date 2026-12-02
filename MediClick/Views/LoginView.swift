@@ -11,7 +11,20 @@ struct LoginView: View {
     @State private var password = ""
     @State private var showRegister = false
     @State private var animateLogo = false
+    @State private var avisoRecuperar: String?
     
+    /// Manda el enlace para elegir una contraseña nueva al email escrito
+    private func recuperar() async {
+        let em = email.trimmingCharacters(in: .whitespaces)
+        guard em.contains("@") else { avisoRecuperar = "Escribí tu email arriba y tocá de nuevo \"¿Olvidaste tu contraseña?\"."; return }
+        var req = URLRequest(url: URL(string: APIConfig.baseURL + "/api/v1/auth/forgot-password")!)
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try? JSONSerialization.data(withJSONObject: ["email": em])
+        _ = try? await URLSession.shared.data(for: req)
+        avisoRecuperar = "Si \(em) está registrado, te mandamos un enlace para elegir una contraseña nueva."
+    }
+
     var body: some View {
         ZStack {
             MediBackground()
@@ -126,6 +139,10 @@ struct LoginView: View {
                         .buttonStyle(MediButtonStyle())
                         .disabled(email.isEmpty || password.isEmpty || auth.isLoading)
                         .opacity(email.isEmpty || password.isEmpty ? 0.6 : 1)
+
+                        Button("¿Olvidaste tu contraseña?") { Task { await recuperar() } }
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundStyle(Color.mediPrimary)
                     }
                     
                     Text("¿Todavía no tenés cuenta? Creala en tusrecetasmed.com y después ingresá acá.")
@@ -140,6 +157,9 @@ struct LoginView: View {
             }
         }
         .sheet(isPresented: $showRegister) { RegisterView() }
+        .alert("Recuperar contraseña", isPresented: Binding(get: { avisoRecuperar != nil }, set: { if !$0 { avisoRecuperar = nil } })) {
+            Button("Entendido", role: .cancel) {}
+        } message: { Text(avisoRecuperar ?? "") }
     }
     
     private func handleAppleSignIn(_ result: Result<ASAuthorization, Error>) async {
@@ -181,7 +201,7 @@ struct RegisterView: View {
             && r.dni.filter(\.isNumber).count >= 7 && r.fotoDni != nil
     }
     private var paso2OK: Bool { !r.matricula.isEmpty && (r.tipoMatricula == "MN" || !r.provincia.isEmpty) }
-    private var paso3OK: Bool { r.email.contains("@") && r.password.count >= 8 }
+    private var paso3OK: Bool { r.email.contains("@") && MediValida.problemaClave(r.password) == nil }
 
     var body: some View {
         NavigationStack {
@@ -304,7 +324,11 @@ struct RegisterView: View {
                 .keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
             MediTextField(icon: "phone.fill", placeholder: "Celular (sin 0 ni 15)", text: $r.celular)
                 .keyboardType(.phonePad)
-            MediTextField(icon: "lock.fill", placeholder: "Contraseña (mín. 8)", text: $r.password, isSecure: true)
+            MediTextField(icon: "lock.fill", placeholder: "Contraseña", text: $r.password, isSecure: true)
+            Text(r.password.isEmpty ? "10 o más caracteres, con mayúscula, número y símbolo" : (MediValida.problemaClave(r.password) ?? "✓ Contraseña segura"))
+                .font(.caption)
+                .foregroundStyle(r.password.isEmpty || MediValida.problemaClave(r.password) != nil ? Color.mediTextSoft : Color.mediPrimary)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .mediElevated(padding: 18)
     }

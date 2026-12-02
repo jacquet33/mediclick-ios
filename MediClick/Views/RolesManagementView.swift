@@ -442,7 +442,7 @@ struct AgregarMiembroView: View {
                             }
                             MediTextField(label: "Email", placeholder: "secretaria@…", text: $email).keyboardType(.emailAddress).textInputAutocapitalization(.never)
                             MediTextField(label: "Teléfono", placeholder: "", text: $telefono).keyboardType(.phonePad)
-                            MediTextField(label: "Contraseña inicial", placeholder: "mínimo 8 caracteres", text: $clave).textInputAutocapitalization(.never)
+                            MediTextField(label: "Contraseña inicial", placeholder: "10+ caracteres, mayúscula, número y símbolo", text: $clave).textInputAutocapitalization(.never)
                             Picker("Rol", selection: $rol) { ForEach(roles, id: \.0) { Text($0.1).tag($0.0) } }
                                 .pickerStyle(.menu).tint(Color(hex: "1F5130"))
                             Text("Entra en la app o en tusrecetasmed.com/portal con ese email y contraseña.").font(.system(size: 12)).foregroundStyle(Color.mediTextMuted)
@@ -475,7 +475,7 @@ struct AgregarMiembroView: View {
         guard mail.contains("@"), mail.contains(".") else { error = "Ingresá un email válido"; return }
         if tipo == 0 {
             guard !nombre.trimmingCharacters(in: .whitespaces).isEmpty, !apellido.trimmingCharacters(in: .whitespaces).isEmpty else { error = "Completá nombre y apellido"; return }
-            guard clave.count >= 8 else { error = "La contraseña tiene que tener al menos 8 caracteres"; return }
+            if let p = MediValida.problemaClave(clave) { error = p; return }
         }
         guardando = true; defer { guardando = false }
         do {

@@ -272,6 +272,7 @@ final class AuthManager {
     func logout() {
         KeychainHelper.delete(key: "access_token")
         KeychainHelper.delete(key: "refresh_token")
+        KeychainHelper.delete(key: "segundo_factor")
         UserDefaults.standard.removeObject(forKey: "doctor_data")
         isAuthenticated = false
         organizations = []

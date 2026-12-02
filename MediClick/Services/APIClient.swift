@@ -81,11 +81,21 @@ actor APIClient {
         method: String,
         path: String,
         query: [String: String?] = [:],
-        body: Encodable? = nil
+        body: Encodable? = nil,
+        conSegundoFactor: Bool = false
     ) async throws -> T {
         let (data, response) = try await send(build(method: method, path: path, query: query, body: body))
 
         guard let http = response as? HTTPURLResponse else { throw APIError.invalidResponse }
+
+        // Doble factor para recetar: se pide el código y se reintenta una vez
+        if http.statusCode == 428, !conSegundoFactor, Self.code(from: data) == "segundo_factor" {
+            KeychainHelper.delete(key: SegundoFactorCenter.clave)
+            guard await SegundoFactorCenter.shared.pedir() else {
+                throw APIError.server(status: 428, message: "Hace falta el código de verificación para recetar")
+            }
+            return try await request(method: method, path: path, query: query, body: body, conSegundoFactor: true)
+        }
 
         // Token vencido: renovar y reintentar una sola vez
         if http.statusCode == 401 {
@@ -133,6 +143,11 @@ actor APIClient {
 
         if let token = KeychainHelper.load(key: "access_token") {
             req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+
+        // Sesión de prescripción abierta con el doble factor
+        if let sf = KeychainHelper.load(key: SegundoFactorCenter.clave) {
+            req.setValue(sf, forHTTPHeaderField: "X-Segundo-Factor")
         }
 
         // El backend valida que el médico pertenezca a esta organización
@@ -238,6 +253,10 @@ actor APIClient {
         if let arr = json["message"] as? [String] { return arr.joined(separator: ". ") }
         return json["error"] as? String
     }
+
+    private static func code(from data: Data) -> String? {
+        (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["code"] as? String
+    }
 }
 
 // MARK: - Errores
@@ -301,7 +320,7 @@ private extension ISO8601DateFormatter {
     static let plain = ISO8601DateFormatter()
 }
 
-private extension DateFormatter {
+extension DateFormatter {
     static let dateOnly: DateFormatter = {
         let f = DateFormatter()
         f.dateFormat = "yyyy-MM-dd"
