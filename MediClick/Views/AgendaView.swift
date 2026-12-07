@@ -823,11 +823,33 @@ struct NewAppointmentView: View {
     
     @State private var selectedPatient: LocalPatient?
     @State private var date = Date()
-    @State private var startTime = Date()
+    // Próximo cuarto de hora con al menos 15 min de margen (antes era "ahora" y el servidor lo rechazaba por pasado)
+    @State private var startTime = NewAppointmentView.proximoHorario()
     @State private var reason = ""
     @State private var isFirstVisit = false
     @State private var diasAtencion: Set<Int>? = nil
     @State private var diasBloqueados: Set<String> = []
+    @State private var errorTexto: String?
+    @State private var conflictoTexto: String?
+
+    static func proximoHorario(desde ahora: Date = Date()) -> Date {
+        let cal = Calendar.current
+        let base = ahora.addingTimeInterval(15 * 60)
+        let m = cal.component(.minute, from: base)
+        let redondeo = (15 - m % 15) % 15
+        let d = cal.date(byAdding: .minute, value: redondeo, to: base) ?? base
+        return cal.date(bySetting: .second, value: 0, of: d) ?? d
+    }
+
+    /// Formato fijo (sin depender del reloj de 12 h ni del calendario del teléfono)
+    private static func fmt(_ formato: String) -> DateFormatter {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.calendar = Calendar(identifier: .gregorian)
+        f.timeZone = .current
+        f.dateFormat = formato
+        return f
+    }
     
     var body: some View {
         NavigationStack {
@@ -882,19 +904,37 @@ struct NewAppointmentView: View {
                         }
                         .mediElevated(padding: 18)
                         
+                        if let errorTexto {
+                            Label(errorTexto, systemImage: "exclamationmark.triangle.fill")
+                                .font(.subheadline)
+                                .foregroundStyle(Color.red)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+
                         Button {
                             createAppointment()
                         } label: {
-                            Label("Crear turno", systemImage: "calendar.badge.plus")
+                            if isSaving { ProgressView() } else { Label("Crear turno", systemImage: "calendar.badge.plus") }
                         }
                         .buttonStyle(MediButtonStyle())
-                        .disabled(selectedPatient == nil)
+                        .disabled(selectedPatient == nil || isSaving)
                         .opacity(selectedPatient == nil ? 0.6 : 1)
+                        if selectedPatient == nil {
+                            Text(patients.isEmpty ? "Todavía no hay pacientes cargados en el teléfono. Agregá uno o actualizá la lista de Pacientes." : "Elegí un paciente para crear el turno.")
+                                .font(.footnote)
+                                .foregroundStyle(Color.mediTextMuted)
+                        }
                     }
                     .padding(20)
                 }
             }
             .task { await cargarDias() }
+            .alert("Se superpone con otro turno", isPresented: Binding(get: { conflictoTexto != nil }, set: { if !$0 { conflictoTexto = nil } })) {
+                Button("Agendar igual") { createAppointment(forzar: true) }
+                Button("Elegir otro horario", role: .cancel) {}
+            } message: {
+                Text(conflictoTexto ?? "")
+            }
             .navigationTitle("Nuevo turno")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -921,10 +961,28 @@ struct NewAppointmentView: View {
         }
     }
 
-    private func createAppointment() {
+    private func createAppointment(forzar: Bool = false) {
         guard let patient = selectedPatient else { return }
+        errorTexto = nil
+        guard let patientServerId = patient.remoteId?.uuidString else {
+            errorTexto = "Este paciente todavía no se sincronizó con el servidor. Esperá unos segundos y probá de nuevo."
+            return
+        }
+        // La fecha elegida con la hora elegida
+        let cal = Calendar.current
+        let hm = cal.dateComponents([.hour, .minute], from: startTime)
+        let inicio = cal.date(bySettingHour: hm.hour ?? 0, minute: hm.minute ?? 0, second: 0, of: date) ?? date
+        if inicio < Date() {
+            errorTexto = "Ese horario ya pasó. Elegí una hora más adelante."
+            return
+        }
+        let fin = cal.date(byAdding: .minute, value: 30, to: inicio) ?? inicio
+        if !cal.isDate(fin, inSameDayAs: inicio) {
+            errorTexto = "El turno tiene que terminar el mismo día."
+            return
+        }
         isSaving = true
-        
+
         Task {
             struct CreateApptReq: Encodable {
                 let patientId: String
@@ -933,31 +991,25 @@ struct NewAppointmentView: View {
                 let endTime: String
                 let reason: String?
                 let isFirstVisit: Bool
+                let forceCreate: Bool?
             }
             struct CreateApptResp: Decodable { let id: String }
-            
-            let f = DateFormatter()
-            f.dateFormat = "yyyy-MM-dd"
-            let tf = DateFormatter()
-            tf.dateFormat = "HH:mm"
-            
-            let endTime = Calendar.current.date(byAdding: .minute, value: 30, to: startTime) ?? startTime
-            let patientServerId = patient.remoteId?.uuidString ?? patient.id.uuidString
-            
+
             let req = CreateApptReq(
                 patientId: patientServerId,
-                date: f.string(from: date),
-                startTime: tf.string(from: self.startTime),
-                endTime: tf.string(from: endTime),
+                date: Self.fmt("yyyy-MM-dd").string(from: inicio),
+                startTime: Self.fmt("HH:mm").string(from: inicio),
+                endTime: Self.fmt("HH:mm").string(from: fin),
                 reason: reason.isEmpty ? "Consulta" : reason,
-                isFirstVisit: isFirstVisit
+                isFirstVisit: isFirstVisit,
+                forceCreate: forzar ? true : nil
             )
-            
+
             do {
                 let resp: CreateApptResp = try await APIClient.shared.post("/api/v1/appointments", body: req)
-                
+
                 await MainActor.run {
-                    let appt = LocalAppointment(doctorId: UUID(), patient: patient, date: date, startTime: self.startTime, endTime: endTime)
+                    let appt = LocalAppointment(doctorId: UUID(), patient: patient, date: inicio, startTime: inicio, endTime: fin)
                     appt.remoteId = UUID(uuidString: resp.id)
                     appt.reason = reason.isEmpty ? "Consulta" : reason
                     appt.isFirstVisit = isFirstVisit
@@ -968,7 +1020,15 @@ struct NewAppointmentView: View {
                     dismiss()
                 }
             } catch {
-                await MainActor.run { isSaving = false }
+                await MainActor.run {
+                    isSaving = false
+                    if !forzar, let e = error as? APIError, case .server(409, let m) = e {
+                        conflictoTexto = (m ?? "El médico ya tiene un turno en ese horario.") + "\n¿Querés agendarlo igual?"
+                    } else {
+                        // Antes el error se perdía y el botón no hacía nada
+                        errorTexto = (error as? LocalizedError)?.errorDescription ?? "No se pudo crear el turno. Probá de nuevo."
+                    }
+                }
             }
         }
     }
