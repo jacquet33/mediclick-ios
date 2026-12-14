@@ -19,9 +19,11 @@ struct MainTabView: View {
                 .tabItem { Label("Pacientes", systemImage: "person.2.fill") }
                 .tag(2)
 
-            PrescriptionsView()
-                .tabItem { Label("Recetas", systemImage: "cross.case.fill") }
-                .tag(3)
+            if plataforma.recetas {
+                PrescriptionsView()
+                    .tabItem { Label("Recetas", systemImage: "cross.case.fill") }
+                    .tag(3)
+            }
 
             MoreView(selectedTab: $selectedTab)
                 .tabItem { Label("Más", systemImage: "square.grid.2x2.fill") }
@@ -106,14 +108,6 @@ struct MoreView: View {
                             .buttonStyle(MediPressStyle())
 
                             NavigationLink {
-                                ChatListView()
-                            } label: {
-                                MoreRow(icon: "message.fill", title: "Mensajes",
-                                        subtitle: "Chat con pacientes", color: .mediSky)
-                            }
-                            .buttonStyle(MediPressStyle())
-
-                            NavigationLink {
                                 WaitlistView()
                             } label: {
                                 MoreRow(icon: "bell.badge.fill", title: "Lista de espera",
@@ -137,13 +131,6 @@ struct MoreView: View {
                             }
                             .buttonStyle(MediPressStyle())
 
-                            NavigationLink {
-                                BillingView()
-                            } label: {
-                                MoreRow(icon: "banknote.fill", title: "Facturación",
-                                        subtitle: "Lotes y nomencladores", color: .mediSuccess)
-                            }
-                            .buttonStyle(MediPressStyle())
                         }
                         .mediElevated(padding: 16)
 
@@ -164,8 +151,8 @@ struct MoreView: View {
                             .buttonStyle(MediPressStyle())
 
                             Button { showNotifications = true } label: {
-                                MoreRow(icon: "bell.fill", title: "Notificaciones",
-                                        subtitle: "Alertas y recordatorios", color: .mediWarning)
+                                MoreRow(icon: "bell.fill", title: "WhatsApp y avisos",
+                                        subtitle: "Confirmaciones y recordatorios automáticos", color: .mediWarning)
                             }
                             .buttonStyle(MediPressStyle())
                         }

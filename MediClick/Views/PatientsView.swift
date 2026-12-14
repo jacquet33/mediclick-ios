@@ -139,7 +139,9 @@ struct PatientDetailView: View {
                     if let h = history {
                         HStack(spacing: 8) {
                             HCStat(value: "\(h.stats.totalAppointments)", label: "Consultas", color: .mediTeal)
-                            HCStat(value: "\(h.stats.totalPrescriptions)", label: "Recetas", color: .mediSuccess)
+                            if PlataformaConfig.shared.recetas {
+                                HCStat(value: "\(h.stats.totalPrescriptions)", label: "Recetas", color: .mediSuccess)
+                            }
                             HCStat(value: "\(h.stats.totalRecords)", label: "Registros", color: .mediWarning)
                         }
                     }
@@ -208,7 +210,9 @@ struct PatientDetailView: View {
                     HStack(spacing: 0) {
                         HCTab(title: "Timeline", isActive: activeTab == 0) { activeTab = 0 }
                         HCTab(title: "Turnos", isActive: activeTab == 1) { activeTab = 1 }
-                        HCTab(title: "Recetas", isActive: activeTab == 2) { activeTab = 2 }
+                        if PlataformaConfig.shared.recetas {
+                            HCTab(title: "Recetas", isActive: activeTab == 2) { activeTab = 2 }
+                        }
                         HCTab(title: "HC", isActive: activeTab == 3) { activeTab = 3 }
                     }
                     .background(Color.mediSurface)

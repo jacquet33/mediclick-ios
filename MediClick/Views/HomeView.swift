@@ -99,16 +99,12 @@ struct HomeView: View {
                                             colors: [Color(hex: "3C763D"), Color(hex: "275D2B")])
                             }.buttonStyle(MediPressStyle()).mediAparecer(2)
                             
-                            Button { selectedTab = 3 } label: {
-                                StatCardPro(icon: "cross.case.fill", title: "Recetas",
-                                            value: "\(activeRx)", colors: PlataformaConfig.shared.recetas ? [.mediSky, .mediPrimary] : [.gray.opacity(0.6), .gray.opacity(0.4)])
-                            }.buttonStyle(MediPressStyle()).mediAparecer(3)
-                            
-                            Button { selectedTab = 4 } label: {
-                                StatCardPro(icon: "message.fill", title: "Mensajes",
-                                            value: "\(unreadCount)",
-                                            colors: [.mediWarning, Color(red: 0.95, green: 0.55, blue: 0.10)])
-                            }.buttonStyle(MediPressStyle()).mediAparecer(4)
+                            if PlataformaConfig.shared.recetas {
+                                Button { selectedTab = 3 } label: {
+                                    StatCardPro(icon: "cross.case.fill", title: "Recetas",
+                                                value: "\(activeRx)", colors: [.mediSky, .mediPrimary])
+                                }.buttonStyle(MediPressStyle()).mediAparecer(3)
+                            }
                         }
                         
                         // Quick actions
@@ -121,11 +117,11 @@ struct HomeView: View {
                                 QuickAction(icon: "calendar.badge.plus", title: "Turno", colors: [.mediCyan, .mediSky]) {
                                     selectedTab = 1
                                 }
-                                QuickAction(icon: "doc.badge.plus", title: PlataformaConfig.shared.recetas ? "Receta" : "Receta · pronto",
-                                            colors: PlataformaConfig.shared.recetas ? [.mediSky, .mediPrimary] : [.gray.opacity(0.6), .gray.opacity(0.4)]) {
-                                    selectedTab = 3
+                                if PlataformaConfig.shared.recetas {
+                                    QuickAction(icon: "doc.badge.plus", title: "Receta", colors: [.mediSky, .mediPrimary]) {
+                                        selectedTab = 3
+                                    }
                                 }
-                                .opacity(PlataformaConfig.shared.recetas ? 1 : 0.6)
                             }
                         }
 
