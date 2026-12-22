@@ -32,7 +32,7 @@ struct MainTabView: View {
         .tint(Color.mediPrimary)
         .sensoryFeedback(.selection, trigger: selectedTab)
         .mediExitoHost()
-        .task { await plataforma.cargar() }
+        .task { await plataforma.cargar(); await WidgetSync.preparar() }
         .onChange(of: fase) { _, f in if f == .active { Task { await plataforma.cargar() } } }
 
     }

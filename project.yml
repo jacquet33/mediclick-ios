@@ -44,3 +44,31 @@ targets:
         INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "TusRecetasMed necesita acceso a tus fotos para adjuntar imágenes de exámenes médicos"
     entitlements:
       path: MediClick/MediClick.entitlements
+    dependencies:
+      - target: MediClickWidget
+        embed: true
+
+  # Widget de la pantalla de inicio y de bloqueo: agenda de hoy
+  MediClickWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: MediClickWidget
+        type: group
+    info:
+      path: MediClickWidget/Info.plist
+      properties:
+        CFBundleDisplayName: TusRecetasMed
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mediclick.app.widget
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: MediClickWidget/Info.plist
+        CODE_SIGN_STYLE: Manual
+        SKIP_INSTALL: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
+        TARGETED_DEVICE_FAMILY: "1,2"
+    entitlements:
+      path: MediClickWidget/MediClickWidget.entitlements

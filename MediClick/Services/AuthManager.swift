@@ -270,6 +270,7 @@ final class AuthManager {
     // MARK: - Session
     
     func logout() {
+        WidgetSync.olvidar()
         KeychainHelper.delete(key: "access_token")
         KeychainHelper.delete(key: "refresh_token")
         KeychainHelper.delete(key: "segundo_factor")
