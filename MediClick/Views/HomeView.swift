@@ -39,7 +39,7 @@ struct HomeView: View {
                                     Text(greeting)
                                         .font(.mediCaption(15))
                                         .foregroundStyle(.white.opacity(0.85))
-                                    Text("Dr. \(auth.lastName.isEmpty ? "Doctor" : auth.lastName)")
+                                    Text(auth.firstName.isEmpty ? (auth.lastName.isEmpty ? "Hola" : auth.lastName) : auth.firstName)
                                         .font(.mediTitle(28))
                                         .foregroundStyle(.white)
                                 }

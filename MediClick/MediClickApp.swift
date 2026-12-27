@@ -98,8 +98,32 @@ struct MediClickApp: App {
         }
     }
     
+    /// Bienvenida animada al abrir la app (mínimo ~1,8 s, sin bloquear la carga)
+    @State private var intro = true
+
     var body: some Scene {
         WindowGroup {
+            ZStack {
+            principal
+            if intro {
+                MarcaAnimada(texto: "Abriendo TusRecetasMed…")
+                    .transition(.opacity.combined(with: .scale(scale: 1.04)))
+                    .zIndex(1)
+                    .task {
+                        try? await Task.sleep(for: .milliseconds(1900))
+                        withAnimation(.easeOut(duration: 0.35)) { intro = false }
+                    }
+            }
+            }
+            // Al iniciar sesión también aparece la bienvenida mientras carga
+            .onChange(of: authManager.isAuthenticated) { _, entro in
+                if entro { withAnimation(.easeIn(duration: 0.2)) { intro = true } }
+            }
+        }
+        .modelContainer(modelContainer)
+    }
+
+    @ViewBuilder private var principal: some View {
             if authManager.isAuthenticated {
                 AccesoApp { MainTabView() }
                     .environment(authManager)
@@ -118,7 +142,5 @@ struct MediClickApp: App {
                 LoginView()
                     .environment(authManager)
             }
-        }
-        .modelContainer(modelContainer)
     }
 }

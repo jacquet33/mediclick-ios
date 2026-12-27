@@ -17,7 +17,7 @@ struct AccesoApp<Contenido: View>: View {
             switch estado {
             case .permitido: contenido()
             case .revisando:
-                ZStack { MediBackground(); ProgressView() }
+                MarcaAnimada()
             case .bloqueado(let motivo):
                 SinPlanView(motivo: motivo) { await revisar() } salir: { auth.logout() }
             }
