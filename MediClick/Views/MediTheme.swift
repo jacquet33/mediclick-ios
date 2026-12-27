@@ -9,7 +9,7 @@ import SwiftUI
 
 extension Color {
     // Verde muy claro — base background (50%)
-    static let mediBg       = Color(hex: "F5F7FB")
+    static var mediBg: Color { TemaApp.shared.fondo }   // color de fondo del consultorio
     static let mediBgSoft   = Color(hex: "EBF0F8")
     static let mediSurface  = Color.white
     // Verde gris — borders/surfaces (15%)
@@ -33,8 +33,8 @@ extension Color {
     static let mediSuccessSoft = Color(hex: "E2F4EA")
     
     // Legacy aliases (backward compat — point to new values)
-    static let mediPrimary  = Color(hex: "1E3A5F")   // Tinta
-    static let mediDeep     = Color(hex: "14294A")   // Tinta
+    static var mediPrimary: Color { TemaApp.shared.primario }   // color principal del consultorio
+    static var mediDeep: Color { TemaApp.shared.profundo }
     static let mediCyan     = Color(hex: "F2785C")   // Lavanda
     static let mediSky      = Color(hex: "F9B4A2")   // Lavanda
     
@@ -82,7 +82,7 @@ struct MediBackground: View {
         ZStack(alignment: .top) {
             Color.mediBg
             // Resplandor verde suave arriba
-            RadialGradient(colors: [Color(hex: "E3EDFA").opacity(0.9), Color.mediBg.opacity(0)], center: .topLeading, startRadius: 0, endRadius: 420)
+            RadialGradient(colors: [TemaApp.shared.suave.opacity(0.9), Color.mediBg.opacity(0)], center: .topLeading, startRadius: 0, endRadius: 420)
                 .frame(height: 420)
             RadialGradient(colors: [Color(hex: "F9B4A2").opacity(0.25), .clear], center: .topTrailing, startRadius: 0, endRadius: 300)
                 .frame(height: 300)
@@ -396,7 +396,7 @@ extension LinearGradient {
     static func medi(_ colors: [Color] = [.mediTeal]) -> LinearGradient {
         LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
     }
-    static var mediHero: LinearGradient { medi([Color(hex: "2D5B8F"), Color(hex: "1E3A5F"), Color(hex: "14294A")]) }
+    static var mediHero: LinearGradient { medi([TemaApp.shared.claro, TemaApp.shared.primario, TemaApp.shared.profundo]) }
     static var mediBorder: LinearGradient { medi([Color.mediBorder]) }  // Arena rosada
     static var mediShine: LinearGradient {
         LinearGradient(colors: [.white.opacity(0.08), .clear], startPoint: .top, endPoint: .bottom)

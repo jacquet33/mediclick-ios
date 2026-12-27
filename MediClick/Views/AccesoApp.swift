@@ -31,6 +31,11 @@ struct AccesoApp<Contenido: View>: View {
         do {
             let r: Resp = try await APIClient.shared.get("/api/v1/app/acceso")
             UserDefaults.standard.set(r.permitido, forKey: "app_acceso_ok")
+            if r.permitido {
+                // Foto y colores del consultorio, por si se cambiaron en la web
+                Task { await auth.refrescarFoto() }
+                Task { await TemaApp.shared.cargar() }
+            }
             withAnimation(.snappy) {
                 estado = r.permitido ? .permitido : .bloqueado(r.motivo ?? "Tu cuenta no tiene un plan activo.")
             }

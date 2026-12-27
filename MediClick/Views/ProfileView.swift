@@ -32,7 +32,12 @@ struct ProfileView: View {
                                             .frame(width: 100, height: 100)
                                             .clipShape(Circle())
                                             .overlay(Circle().stroke(LinearGradient.mediHero, lineWidth: 3))
-                                    } else if let urlString = auth.avatarUrl, let url = URL(string: urlString) {
+                                    } else if let d = auth.loadProfileImage(), let ui = UIImage(data: d) {
+                                        Image(uiImage: ui).resizable().scaledToFill()
+                                        .frame(width: 100, height: 100)
+                                        .clipShape(Circle())
+                                        .overlay(Circle().stroke(LinearGradient.mediHero, lineWidth: 3))
+                                    } else if let urlString = auth.avatarUrl, urlString.hasPrefix("http"), let url = URL(string: urlString) {
                                         AsyncImage(url: url) { img in
                                             img.resizable().scaledToFill()
                                         } placeholder: {
@@ -57,7 +62,7 @@ struct ProfileView: View {
                             .shadow(color: .mediCyan.opacity(0.3), radius: 16, y: 6)
                             
                             VStack(spacing: 4) {
-                                Text("Dr. \(auth.fullName)")
+                                Text("\(auth.prefijo) \(auth.fullName)")
                                     .font(.mediTitle(24))
                                     .foregroundStyle(Color.mediText)
                                 Text(auth.specialty)

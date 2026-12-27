@@ -76,7 +76,7 @@ struct MoreView: View {
                                 }
 
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text("Dr. \(auth.fullName.isEmpty ? "Doctor" : auth.fullName)")
+                                    Text("\(auth.prefijo) \(auth.fullName.isEmpty ? "Doctor" : auth.fullName)")
                                         .font(.mediHeadline(16))
                                         .foregroundStyle(Color.mediText)
                                     Text(auth.activeOrganization?.name ?? auth.specialty)
@@ -137,6 +137,14 @@ struct MoreView: View {
                         // Configuración
                         VStack(alignment: .leading, spacing: 4) {
                             MediSectionHeader(title: "Configuración", icon: "gearshape.fill")
+
+                            NavigationLink {
+                                PersonalizarView()
+                            } label: {
+                                MoreRow(icon: "paintpalette.fill", title: "Personalizá tu app",
+                                        subtitle: "Tu foto o logo y los colores del consultorio", color: .mediCyan)
+                            }
+                            .buttonStyle(MediPressStyle())
 
                             Button { showSchedule = true } label: {
                                 MoreRow(icon: "clock.fill", title: "Mis horarios",

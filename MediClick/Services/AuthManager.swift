@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import Observation
 
 @Observable
@@ -17,6 +18,8 @@ final class AuthManager {
     var specialty: String = "Clínica médica"
     var medicalLicense: String = ""
     var avatarUrl: String?
+    /// "Dr.", "Dra." u "Od." (lo elige el profesional)
+    var prefijo: String = UserDefaults.standard.string(forKey: "title_prefix") ?? "Dr."
     
     var fullName: String { "\(firstName) \(lastName)".trimmingCharacters(in: .whitespaces) }
     
@@ -99,6 +102,7 @@ final class AuthManager {
         let spec = doc?["specialty"] as? String ?? "Clínica médica"
         let lic = (doc?["medical_license"] as? String) ?? (doc?["medicalLicense"] as? String) ?? ""
         let avatar = (doc?["avatar_url"] as? String) ?? (doc?["avatarUrl"] as? String)
+        let pref = (doc?["title_prefix"] as? String) ?? (doc?["titlePrefix"] as? String)
         
         await MainActor.run {
             self.doctorId = dId
@@ -108,6 +112,7 @@ final class AuthManager {
             self.specialty = spec
             self.medicalLicense = lic
             self.avatarUrl = avatar
+            if let pref, !pref.isEmpty { self.prefijo = pref; UserDefaults.standard.set(pref, forKey: "title_prefix") }
             self.organizations = orgs
             self.activeOrganization = orgs.first
             if let first = orgs.first {
@@ -275,10 +280,13 @@ final class AuthManager {
         KeychainHelper.delete(key: "refresh_token")
         KeychainHelper.delete(key: "segundo_factor")
         UserDefaults.standard.removeObject(forKey: "doctor_data")
+        // La foto y los colores son de esta cuenta: no quedan para el próximo que inicie sesión
+        for k in ["profile_image", "title_prefix", "tema_primario", "tema_fondo", "tema_nombre"] { UserDefaults.standard.removeObject(forKey: k) }
+        TemaApp.shared.aplicar(primario: nil, fondo: nil)
         isAuthenticated = false
         organizations = []
         activeOrganization = nil
-        firstName = ""; lastName = ""; email = ""; medicalLicense = ""
+        firstName = ""; lastName = ""; email = ""; medicalLicense = ""; avatarUrl = nil
     }
     
     func selectOrganization(_ org: OrgInfo) {
@@ -293,12 +301,58 @@ final class AuthManager {
     
     // MARK: - Profile image
     
+    /// Guarda la foto o logo en el celular y la sube al servidor, así se ve también en la web
+    /// y en la página de turnos que ven los pacientes.
     func saveProfileImage(_ data: Data) {
-        UserDefaults.standard.set(data, forKey: "profile_image")
+        guard let jpeg = AuthManager.achicar(data) else { return }
+        UserDefaults.standard.set(jpeg, forKey: "profile_image")
+        let url = "data:image/jpeg;base64," + jpeg.base64EncodedString()
+        avatarUrl = url
+        persistDoctorData()
+        Task { await subirFoto(url) }
     }
-    
+
+    /// Foto o logo del profesional: la del servidor (la cargada en la web o por el administrador) o la elegida en el celular
     func loadProfileImage() -> Data? {
-        UserDefaults.standard.data(forKey: "profile_image")
+        if let a = avatarUrl, a.hasPrefix("data:image"), let coma = a.firstIndex(of: ","),
+           let d = Data(base64Encoded: String(a[a.index(after: coma)...])) { return d }
+        return UserDefaults.standard.data(forKey: "profile_image")
+    }
+
+    /// Cuadrada de hasta 640 px y menos de ~280 KB (el servidor acepta hasta 400 KB en base64)
+    static func achicar(_ data: Data) -> Data? {
+        guard let img = UIImage(data: data) else { return nil }
+        let lado = min(img.size.width, img.size.height)
+        let recorte = CGRect(x: (img.size.width - lado) / 2, y: (img.size.height - lado) / 2, width: lado, height: lado)
+        let destino = min(640, lado)
+        let r = UIGraphicsImageRenderer(size: CGSize(width: destino, height: destino))
+        let out = r.image { _ in
+            img.draw(in: CGRect(x: -recorte.minX * destino / lado, y: -recorte.minY * destino / lado,
+                                width: img.size.width * destino / lado, height: img.size.height * destino / lado))
+        }
+        var q: CGFloat = 0.82
+        var d = out.jpegData(compressionQuality: q)
+        while let x = d, x.count > 280_000, q > 0.3 { q -= 0.12; d = out.jpegData(compressionQuality: q) }
+        return d
+    }
+
+    private func subirFoto(_ dataUrl: String) async {
+        struct Body: Encodable { let avatarUrl: String }
+        struct Ok: Decodable {}
+        let _: Ok? = try? await APIClient.shared.put("/api/v1/profile", body: Body(avatarUrl: dataUrl))
+    }
+
+    /// Trae del servidor la foto actual (por si la cambió en la web o se la cargó el administrador)
+    func refrescarFoto() async {
+        guard isAuthenticated, let data = try? await APIClient.shared.download("/api/v1/profile"),
+              let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return }
+        let doc = (j["doctor"] as? [String: Any]) ?? j
+        let av = (doc["avatar_url"] as? String) ?? (doc["avatarUrl"] as? String)
+        let pref = (doc["title_prefix"] as? String) ?? (doc["titlePrefix"] as? String)
+        await MainActor.run {
+            if let pref, !pref.isEmpty, pref != self.prefijo { self.prefijo = pref; UserDefaults.standard.set(pref, forKey: "title_prefix") }
+            if av != self.avatarUrl { self.avatarUrl = av; self.persistDoctorData() }
+        }
     }
     
     // MARK: - Persistence
