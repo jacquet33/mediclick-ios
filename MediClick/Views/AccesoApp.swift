@@ -10,7 +10,7 @@ struct AccesoApp<Contenido: View>: View {
     private enum Estado: Equatable { case revisando, permitido, bloqueado(String) }
     @State private var estado: Estado = UserDefaults.standard.bool(forKey: "app_acceso_ok") ? .permitido : .revisando
 
-    private struct Resp: Decodable { let permitido: Bool; let motivo: String? }
+    private struct Resp: Decodable { let permitido: Bool; let motivo: String?; let diasPrueba: Int? }
 
     var body: some View {
         Group {
@@ -31,6 +31,7 @@ struct AccesoApp<Contenido: View>: View {
         do {
             let r: Resp = try await APIClient.shared.get("/api/v1/app/acceso")
             UserDefaults.standard.set(r.permitido, forKey: "app_acceso_ok")
+            UserDefaults.standard.set(r.diasPrueba ?? 0, forKey: "dias_prueba")
             if r.permitido {
                 // Foto y colores del consultorio, por si se cambiaron en la web
                 Task { await auth.refrescarFoto() }

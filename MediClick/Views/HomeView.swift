@@ -11,6 +11,7 @@ struct HomeView: View {
     
     @Binding var selectedTab: Int
     @State private var showProfile = false
+    @AppStorage("primeros_pasos") private var primerosPasos = false
     @State private var showOrgPicker = false
     @State private var showNotifications = false
     @State private var notificationCount: Int = 0
@@ -85,12 +86,14 @@ struct HomeView: View {
                         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(.white.opacity(0.25), lineWidth: 1))
                         .shadow(color: .mediPrimary.opacity(0.35), radius: 22, y: 10)
                         .mediAparecer(0)
-                        
+
+                        AvisoPrueba()
+
                         // Stats — tappable
                         LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 12) {
                             Button { selectedTab = 1 } label: {
                                 StatCardPro(icon: "calendar.badge.clock", title: "Turnos hoy",
-                                            value: "\(todayAppointments.count)", colors: [Color(hex: "2D5B8F"), Color(hex: "F2785C")])
+                                            value: "\(todayAppointments.count)", colors: [Color.mediPrimary, Color(hex: "F2785C")])
                             }.buttonStyle(MediPressStyle()).mediAparecer(1)
                             
                             Button { selectedTab = 2 } label: {
@@ -214,6 +217,7 @@ struct HomeView: View {
             .onReceive(NotificationCenter.default.publisher(for: .nuevaNotificacionPush)) { _ in Task { await cargarNoLeidas() } }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in Task { await cargarNoLeidas() } }
             .sheet(isPresented: $showProfile) { ProfileView() }
+            .sheet(isPresented: $primerosPasos) { PrimerosPasosView() }
             .confirmationDialog("Cambiar consultorio", isPresented: $showOrgPicker, titleVisibility: .visible) {
                 ForEach(auth.organizations) { org in
                     Button(org.name) { auth.selectOrganization(org) }

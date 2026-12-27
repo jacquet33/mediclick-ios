@@ -145,11 +145,23 @@ struct LoginView: View {
                             .foregroundStyle(Color.mediPrimary)
                     }
                     
-                    Text("¿Todavía no tenés cuenta? Creala en tusrecetasmed.com y después ingresá acá.")
-                        .font(.subheadline)
-                        .foregroundStyle(Color.mediTextSoft)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 8)
+                    // Alta desde la app, con la prueba gratis
+                    VStack(spacing: 10) {
+                        Text("🎁 7 días gratis")
+                            .font(.system(size: 13, weight: .bold))
+                            .padding(.horizontal, 12).padding(.vertical, 6)
+                            .background(Color.mediCyan.opacity(0.15), in: Capsule())
+                            .foregroundStyle(Color.mediCyan)
+                        Text("¿Sos profesional de la salud y todavía no tenés cuenta?")
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(Color.mediText)
+                            .multilineTextAlignment(.center)
+                        Text("Creala en 2 minutos y usá todo gratis durante 7 días. Sin tarjeta.")
+                            .font(.footnote).foregroundStyle(Color.mediTextSoft)
+                            .multilineTextAlignment(.center)
+                        Button { showRegister = true } label: { Text("Crear mi cuenta") }
+                            .buttonStyle(MediButtonStyle(isSecondary: true))
+                    }
+                    .mediElevated(padding: 18)
                     
                     Spacer().frame(height: 30)
                 }
@@ -362,8 +374,13 @@ struct RegisterView: View {
         if paso < 3 { paso += 1; return }
         if let e = await auth.registrarMedico(r) {
             error = e
-            if auth.isAuthenticated { try? await Task.sleep(for: .seconds(3)); dismiss() }
+            if auth.isAuthenticated {
+                UserDefaults.standard.set(true, forKey: "primeros_pasos")
+                try? await Task.sleep(for: .seconds(3)); dismiss()
+            }
         } else {
+            // Cuenta nueva: al entrar se abre el asistente de primeros pasos
+            UserDefaults.standard.set(true, forKey: "primeros_pasos")
             dismiss()
         }
     }

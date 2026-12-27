@@ -281,7 +281,7 @@ final class AuthManager {
         KeychainHelper.delete(key: "segundo_factor")
         UserDefaults.standard.removeObject(forKey: "doctor_data")
         // La foto y los colores son de esta cuenta: no quedan para el próximo que inicie sesión
-        for k in ["profile_image", "title_prefix", "tema_primario", "tema_fondo", "tema_nombre"] { UserDefaults.standard.removeObject(forKey: k) }
+        for k in ["profile_image", "title_prefix", "tema_primario", "tema_fondo", "tema_nombre", "dias_prueba", "primeros_pasos", "pp_personalizar", "pp_horarios", "pp_link"] { UserDefaults.standard.removeObject(forKey: k) }
         TemaApp.shared.aplicar(primario: nil, fondo: nil)
         isAuthenticated = false
         organizations = []
