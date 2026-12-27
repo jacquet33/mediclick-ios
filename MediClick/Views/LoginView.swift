@@ -44,7 +44,7 @@ struct LoginView: View {
                             .animation(.easeOut(duration: 0.5), value: animateLogo)
                         
                         (Text("TusRecetas").foregroundStyle(Color.mediText)
-                         + Text("Med").foregroundStyle(Color(hex: "3C763D")))
+                         + Text("Med").foregroundStyle(Color(hex: "2D6CB5")))
                             .font(.system(size: 28, weight: .medium))
                         
                         Text("Turnos, historia clínica y recetas")

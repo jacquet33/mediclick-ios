@@ -7,7 +7,7 @@ struct MarcaAnimada: View {
 
     private let palabra = Array("TusRecetas")
     private let med = Array("Med")
-    private let verdeMed = Color(hex: "5FA86B")
+    private let verdeMed = Color(hex: "5FA86B")   // el logo conserva su verde
 
     @State private var logo = false
     @State private var letras = 0
@@ -18,7 +18,7 @@ struct MarcaAnimada: View {
 
     var body: some View {
         ZStack {
-            RadialGradient(colors: [.white, Color(hex: "F3F6F2"), Color(hex: "E9F0E7")], center: UnitPoint(x: 0.5, y: 0.38), startRadius: 0, endRadius: 520)
+            RadialGradient(colors: [.white, Color(hex: "F1F4FA"), Color(hex: "E6ECF6")], center: UnitPoint(x: 0.5, y: 0.38), startRadius: 0, endRadius: 520)
                 .ignoresSafeArea()
             VStack(spacing: 0) {
                 RoundedRectangle(cornerRadius: 26, style: .continuous)
@@ -34,7 +34,7 @@ struct MarcaAnimada: View {
                 HStack(alignment: .firstTextBaseline, spacing: 0) {
                     ForEach(Array(palabra.enumerated()), id: \.offset) { i, c in
                         Text(String(c))
-                            .foregroundStyle(Color(hex: "1B2A20"))
+                            .foregroundStyle(Color(hex: "16233A"))
                             .opacity(i < letras ? 1 : 0)
                             .offset(y: i < letras ? 0 : 22)
                     }
@@ -66,7 +66,7 @@ struct MarcaAnimada: View {
 
                 Text(texto)
                     .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(Color(hex: "7C8B80"))
+                    .foregroundStyle(Color(hex: "7A8599"))
                     .padding(.top, 14)
                     .opacity(medVisible ? 1 : 0)
             }

@@ -167,7 +167,7 @@ struct SignatureUploadView: View {
         } label: {
             uploadButtonLabel
         }
-        .buttonStyle(MediButtonStyle(colors: [Color(hex: "3C763D"), Color(hex: "275D2B")]))
+        .buttonStyle(MediButtonStyle(colors: [Color(hex: "2D6CB5"), Color(hex: "1E3A5F")]))
         .disabled(isUploading)
     }
 

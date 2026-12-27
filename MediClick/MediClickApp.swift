@@ -22,9 +22,13 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
     
     // Notificación recibida en foreground
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        // Con la app abierta también se muestra arriba, y se actualiza la campanita
-        await MainActor.run { NotificationCenter.default.post(name: .nuevaNotificacionPush, object: nil) }
-        return [.banner, .list, .badge, .sound]
+        // Con la app abierta se muestra el aviso propio de TusRecetasMed (no el banner de iOS) y se actualiza la campanita
+        let c = notification.request.content
+        await MainActor.run {
+            NotificationCenter.default.post(name: .nuevaNotificacionPush, object: nil)
+            NotificationCenter.default.post(name: .avisoEmergente, object: nil, userInfo: ["titulo": c.title, "texto": c.body])
+        }
+        return [.list, .badge, .sound]
     }
     
     // Usuario tocó la notificación
@@ -47,9 +51,9 @@ struct MediClickApp: App {
     
     init() {
         // ── Navigation bar appearance ──────────────────────────
-        let tinta = UIColor(red: 0x1B/255, green: 0x2A/255, blue: 0x20/255, alpha: 1) // #1B2A20
-        let crema = UIColor(red: 0xF5/255, green: 0xF8/255, blue: 0xF4/255, alpha: 1) // #F5F8F4
-        let textSoft = UIColor(red: 0x4D/255, green: 0x5E/255, blue: 0x51/255, alpha: 1) // #4D5E51
+        let tinta = UIColor(red: 0x16/255, green: 0x23/255, blue: 0x3A/255, alpha: 1) // #16233A
+        let crema = UIColor(red: 0xF5/255, green: 0xF7/255, blue: 0xFB/255, alpha: 1) // #F5F7FB
+        let textSoft = UIColor(red: 0x4E/255, green: 0x5A/255, blue: 0x6E/255, alpha: 1) // #4E5A6E
 
         // Large title (scrolled to top)
         let largeTitleAttrs: [NSAttributedString.Key: Any] = [
@@ -104,7 +108,7 @@ struct MediClickApp: App {
     var body: some Scene {
         WindowGroup {
             ZStack {
-            principal
+            principal.avisoEmergente()
             if intro {
                 MarcaAnimada(texto: "Abriendo TusRecetasMed…")
                     .transition(.opacity.combined(with: .scale(scale: 1.04)))

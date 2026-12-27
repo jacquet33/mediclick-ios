@@ -232,7 +232,7 @@ struct BatchDetailView: View {
                     )
                 }
                 .buttonStyle(MediButtonStyle(
-                    colors: [.mediSuccess, Color(hex: "275D2B")]
+                    colors: [.mediSuccess, Color(hex: "1E3A5F")]
                 ))
                 .disabled(blockedCount > 0)
                 .opacity(blockedCount > 0 ? 0.55 : 1)

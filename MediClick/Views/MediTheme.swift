@@ -2,41 +2,41 @@ import SwiftUI
 
 // ═══════════════════════════════════════════════════════════
 // MediClick Design System v3 — Warm, elegant, serene
-// Palette: Crema · Arena rosada · Tinta · Lavanda azul
+// Palette (dic 2026): Azul profundo #1E3A5F + coral #F2785C
 // ═══════════════════════════════════════════════════════════
 
 // MARK: - Colors
 
 extension Color {
     // Verde muy claro — base background (50%)
-    static let mediBg       = Color(hex: "F5F8F4")
-    static let mediBgSoft   = Color(hex: "EDF4EA")
+    static let mediBg       = Color(hex: "F5F7FB")
+    static let mediBgSoft   = Color(hex: "EBF0F8")
     static let mediSurface  = Color.white
     // Verde gris — borders/surfaces (15%)
-    static let mediBorder   = Color(hex: "DCE6DA")
+    static let mediBorder   = Color(hex: "E3E8F1")
 
     // Verde casi negro — text & dark elements (15%)
-    static let mediText     = Color(hex: "1B2A20")
-    static let mediTextSoft = Color(hex: "4D5E51")
-    static let mediTextMuted = Color(hex: "8A988C")
+    static let mediText     = Color(hex: "16233A")
+    static let mediTextSoft = Color(hex: "4E5A6E")
+    static let mediTextMuted = Color(hex: "7A8599")
 
-    // Verde éxito — accent (texto #3C763D sobre #DFF0D8)
-    static let mediTeal     = Color(hex: "3C763D")
-    static let mediTealSoft = Color(hex: "DFF0D8")
+    // Verde éxito — accent (texto #2D6CB5 sobre #E3EDFA)
+    static let mediTeal     = Color(hex: "2D6CB5")
+    static let mediTealSoft = Color(hex: "E3EDFA")
     
     // Semantic
     static let mediDanger   = Color(hex: "EF4444")
     static let mediDangerSoft = Color(hex: "FEF2F2")
     static let mediWarning  = Color(hex: "F59E0B")
     static let mediWarningSoft = Color(hex: "FEF3C7")
-    static let mediSuccess  = Color(hex: "3C763D")
-    static let mediSuccessSoft = Color(hex: "DFF0D8")
+    static let mediSuccess  = Color(hex: "1F8A5B")
+    static let mediSuccessSoft = Color(hex: "E2F4EA")
     
     // Legacy aliases (backward compat — point to new values)
-    static let mediPrimary  = Color(hex: "1F5130")   // Tinta
-    static let mediDeep     = Color(hex: "163D24")   // Tinta
-    static let mediCyan     = Color(hex: "7FB685")   // Lavanda
-    static let mediSky      = Color(hex: "A8D1AC")   // Lavanda
+    static let mediPrimary  = Color(hex: "1E3A5F")   // Tinta
+    static let mediDeep     = Color(hex: "14294A")   // Tinta
+    static let mediCyan     = Color(hex: "F2785C")   // Lavanda
+    static let mediSky      = Color(hex: "F9B4A2")   // Lavanda
     
     // Hex initializer
     init(hex: String) {
@@ -82,9 +82,9 @@ struct MediBackground: View {
         ZStack(alignment: .top) {
             Color.mediBg
             // Resplandor verde suave arriba
-            RadialGradient(colors: [Color(hex: "DFF0D8").opacity(0.9), Color.mediBg.opacity(0)], center: .topLeading, startRadius: 0, endRadius: 420)
+            RadialGradient(colors: [Color(hex: "E3EDFA").opacity(0.9), Color.mediBg.opacity(0)], center: .topLeading, startRadius: 0, endRadius: 420)
                 .frame(height: 420)
-            RadialGradient(colors: [Color(hex: "A8D1AC").opacity(0.25), .clear], center: .topTrailing, startRadius: 0, endRadius: 300)
+            RadialGradient(colors: [Color(hex: "F9B4A2").opacity(0.25), .clear], center: .topTrailing, startRadius: 0, endRadius: 300)
                 .frame(height: 300)
         }
         .ignoresSafeArea()
@@ -105,7 +105,7 @@ struct MediCard: ViewModifier {
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
                     .stroke(Color.mediBorder.opacity(0.7), lineWidth: 0.6)
             )
-            .shadow(color: Color(hex: "1F5130").opacity(0.07), radius: 14, y: 6)
+            .shadow(color: Color(hex: "1E3A5F").opacity(0.07), radius: 14, y: 6)
             .mediScrollReveal()
     }
 }
@@ -124,7 +124,7 @@ struct MediElevatedCard: ViewModifier {
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .stroke(Color.mediBorder.opacity(0.7), lineWidth: 0.6)
             )
-            .shadow(color: Color(hex: "1F5130").opacity(0.07), radius: 14, y: 6)
+            .shadow(color: Color(hex: "1E3A5F").opacity(0.07), radius: 14, y: 6)
             .mediScrollReveal()
     }
 }
@@ -149,14 +149,14 @@ struct MediButtonStyle: ButtonStyle {
             .font(.system(size: 15, weight: .semibold))
             .frame(maxWidth: .infinity, minHeight: 52)
             .background {
-                if isSecondary { Color(hex: "DFF0D8") }
+                if isSecondary { Color(hex: "E3EDFA") }
                 else if colors.count > 1 || colors.first != .mediPrimary { LinearGradient.medi(colors.count > 1 ? colors : [colors[0], colors[0].opacity(0.85)]) }
                 else { LinearGradient.mediHero }
             }
-            .foregroundStyle(isSecondary ? Color(hex: "1F5130") : .white)
+            .foregroundStyle(isSecondary ? Color(hex: "1E3A5F") : .white)
             .clipShape(Capsule())
-            .overlay(Capsule().stroke(isSecondary ? Color(hex: "A8D1AC").opacity(0.6) : .white.opacity(0.18), lineWidth: 0.8))
-            .shadow(color: isSecondary ? .clear : Color(hex: "1F5130").opacity(0.28), radius: 12, y: 6)
+            .overlay(Capsule().stroke(isSecondary ? Color(hex: "F9B4A2").opacity(0.6) : .white.opacity(0.18), lineWidth: 0.8))
+            .shadow(color: isSecondary ? .clear : Color(hex: "1E3A5F").opacity(0.28), radius: 12, y: 6)
             .opacity(configuration.isPressed ? 0.9 : 1)
             .scaleEffect(configuration.isPressed ? 0.96 : 1)
             .animation(.spring(response: 0.28, dampingFraction: 0.6), value: configuration.isPressed)
@@ -170,10 +170,10 @@ struct MediTealButtonStyle: ButtonStyle {
         configuration.label
             .font(.system(size: 15, weight: .medium))
             .frame(maxWidth: .infinity, minHeight: 50)
-            .background(LinearGradient.medi([Color(hex: "3C763D"), Color(hex: "275D2B")]))
+            .background(LinearGradient.medi([Color(hex: "2D6CB5"), Color(hex: "1E3A5F")]))
             .foregroundStyle(.white)
             .clipShape(Capsule())
-            .shadow(color: Color(hex: "1F5130").opacity(0.25), radius: 10, y: 5)
+            .shadow(color: Color(hex: "1E3A5F").opacity(0.25), radius: 10, y: 5)
             .opacity(configuration.isPressed ? 0.9 : 1)
             .scaleEffect(configuration.isPressed ? 0.96 : 1)
             .animation(.spring(response: 0.28, dampingFraction: 0.6), value: configuration.isPressed)
@@ -201,7 +201,7 @@ struct MediAvatar: View {
             Circle()
                 .fill(color == .mediTeal ? AnyShapeStyle(LinearGradient.mediHero) : AnyShapeStyle(color))
                 .frame(width: size, height: size)
-                .overlay(Circle().stroke(Color(hex: "DFF0D8"), lineWidth: size > 40 ? 3 : 2))
+                .overlay(Circle().stroke(Color(hex: "E3EDFA"), lineWidth: size > 40 ? 3 : 2))
             Text(initials)
                 .font(.system(size: size * 0.35, weight: .medium))
                 .foregroundStyle(.white)
@@ -252,9 +252,9 @@ struct MediSectionHeader: View {
             if !icon.isEmpty {
                 Image(systemName: icon)
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Color(hex: "3C763D"))
+                    .foregroundStyle(Color(hex: "2D6CB5"))
                     .frame(width: 24, height: 24)
-                    .background(Color(hex: "DFF0D8"), in: Circle())
+                    .background(Color(hex: "E3EDFA"), in: Circle())
             }
             Text(title.uppercased())
                 .font(.system(size: 11, weight: .medium))
@@ -335,7 +335,7 @@ struct MediTextField: View {
             .padding(15)
             .background(Color.white)
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .shadow(color: isFocused ? Color(hex: "3C763D").opacity(0.15) : .clear, radius: 8)
+            .shadow(color: isFocused ? Color(hex: "2D6CB5").opacity(0.15) : .clear, radius: 8)
             .overlay(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .stroke(error != nil ? Color.mediDanger : (isFocused ? Color.mediTeal : Color.mediBorder),
@@ -396,7 +396,7 @@ extension LinearGradient {
     static func medi(_ colors: [Color] = [.mediTeal]) -> LinearGradient {
         LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
     }
-    static var mediHero: LinearGradient { medi([Color(hex: "2E7240"), Color(hex: "1F5130"), Color(hex: "163D24")]) }
+    static var mediHero: LinearGradient { medi([Color(hex: "2D5B8F"), Color(hex: "1E3A5F"), Color(hex: "14294A")]) }
     static var mediBorder: LinearGradient { medi([Color.mediBorder]) }  // Arena rosada
     static var mediShine: LinearGradient {
         LinearGradient(colors: [.white.opacity(0.08), .clear], startPoint: .top, endPoint: .bottom)

@@ -429,9 +429,9 @@ struct AgregarMiembroView: View {
                     Picker("", selection: $tipo) { Text("Secretaría / staff").tag(0); Text("Otro médico").tag(1) }
                         .pickerStyle(.segmented)
                     if let listo {
-                        Label(listo, systemImage: "checkmark.circle.fill").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color(hex: "3C763D"))
+                        Label(listo, systemImage: "checkmark.circle.fill").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color(hex: "2D6CB5"))
                             .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color(hex: "DFF0D8"), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .background(Color(hex: "E3EDFA"), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     }
                     if tipo == 0 {
                         VStack(alignment: .leading, spacing: 12) {
@@ -444,7 +444,7 @@ struct AgregarMiembroView: View {
                             MediTextField(label: "Teléfono", placeholder: "", text: $telefono).keyboardType(.phonePad)
                             MediTextField(label: "Contraseña inicial", placeholder: "10+ caracteres, mayúscula, número y símbolo", text: $clave).textInputAutocapitalization(.never)
                             Picker("Rol", selection: $rol) { ForEach(roles, id: \.0) { Text($0.1).tag($0.0) } }
-                                .pickerStyle(.menu).tint(Color(hex: "1F5130"))
+                                .pickerStyle(.menu).tint(Color(hex: "1E3A5F"))
                             Text("Entra en la app o en tusrecetasmed.com/portal con ese email y contraseña.").font(.system(size: 12)).foregroundStyle(Color.mediTextMuted)
                         }
                         .mediElevated()

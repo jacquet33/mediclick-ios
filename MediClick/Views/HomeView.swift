@@ -90,13 +90,13 @@ struct HomeView: View {
                         LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 12) {
                             Button { selectedTab = 1 } label: {
                                 StatCardPro(icon: "calendar.badge.clock", title: "Turnos hoy",
-                                            value: "\(todayAppointments.count)", colors: [Color(hex: "2E7240"), Color(hex: "7FB685")])
+                                            value: "\(todayAppointments.count)", colors: [Color(hex: "2D5B8F"), Color(hex: "F2785C")])
                             }.buttonStyle(MediPressStyle()).mediAparecer(1)
                             
                             Button { selectedTab = 2 } label: {
                                 StatCardPro(icon: "person.2.fill", title: "Pacientes",
                                             value: "\(patients.count)",
-                                            colors: [Color(hex: "3C763D"), Color(hex: "275D2B")])
+                                            colors: [Color(hex: "2D6CB5"), Color(hex: "1E3A5F")])
                             }.buttonStyle(MediPressStyle()).mediAparecer(2)
                             
                             if PlataformaConfig.shared.recetas {
@@ -134,11 +134,11 @@ struct HomeView: View {
                                     Text("Quién respondió, avisos programados y pacientes que vuelven").font(.system(size: 12)).foregroundStyle(Color.mediTextSoft).lineLimit(2)
                                 }
                                 Spacer()
-                                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(hex: "3C763D"))
+                                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(hex: "2D6CB5"))
                             }
                             .padding(14)
-                            .background(Color(hex: "DFF0D8").opacity(0.55), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Color(hex: "A8D1AC").opacity(0.6), lineWidth: 0.8))
+                            .background(Color(hex: "E3EDFA").opacity(0.55), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Color(hex: "F9B4A2").opacity(0.6), lineWidth: 0.8))
                         }
                         .buttonStyle(MediPressStyle())
                         .mediAparecer(5)

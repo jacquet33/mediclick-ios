@@ -40,9 +40,9 @@ enum SegFecha {
     static func texto(_ s: String?) -> String { fecha(s).map { corta.string(from: $0) } ?? "—" }
 }
 
-private let verde = Color(hex: "1F5130")
-private let verdeTexto = Color(hex: "3C763D")
-private let verdeSuave = Color(hex: "DFF0D8")
+private let verde = Color(hex: "1E3A5F")
+private let verdeTexto = Color(hex: "2D6CB5")
+private let verdeSuave = Color(hex: "E3EDFA")
 
 // MARK: - Pantalla principal
 
@@ -360,8 +360,8 @@ struct PacienteSeguimientoSection: View {
                 .buttonStyle(MediPressStyle())
             }
             Button { comprobante = true } label: {
-                Label("Comprobante para reintegro", systemImage: "doc.text.fill").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(hex: "1F5130"))
-                    .frame(maxWidth: .infinity).padding(.vertical, 10).background(Color(hex: "DFF0D8"), in: Capsule())
+                Label("Comprobante para reintegro", systemImage: "doc.text.fill").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(hex: "1E3A5F"))
+                    .frame(maxWidth: .infinity).padding(.vertical, 10).background(Color(hex: "E3EDFA"), in: Capsule())
             }
             .buttonStyle(MediPressStyle())
             if let d = datos {

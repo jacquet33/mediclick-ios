@@ -35,7 +35,7 @@ struct ComprobanteView: View {
     struct Creado: Decodable { let id: String; let numero: Int }
 
     private let medios = [("efectivo", "Efectivo"), ("transferencia", "Transferencia"), ("debito", "Débito"), ("credito", "Crédito"), ("mercadopago", "Mercado Pago")]
-    private let verde = Color(hex: "1F5130")
+    private let verde = Color(hex: "1E3A5F")
 
     var body: some View {
         NavigationStack {
@@ -62,11 +62,11 @@ struct ComprobanteView: View {
                 }
                 if let ex = d.existente {
                     HStack {
-                        Label("Ya tiene el comprobante N° \(String(format: "%06d", ex.numero))", systemImage: "checkmark.seal.fill").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color(hex: "3C763D"))
+                        Label("Ya tiene el comprobante N° \(String(format: "%06d", ex.numero))", systemImage: "checkmark.seal.fill").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color(hex: "2D6CB5"))
                         Spacer()
                         Button("Ver PDF") { Task { await pdf(ex.id, ex.numero) } }.font(.system(size: 13, weight: .semibold))
                     }
-                    .padding(14).background(Color(hex: "DFF0D8"), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .padding(14).background(Color(hex: "E3EDFA"), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
                 if !d.fiscales.completos {
                     VStack(alignment: .leading, spacing: 10) {
