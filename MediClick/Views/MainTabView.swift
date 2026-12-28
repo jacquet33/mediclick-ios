@@ -217,6 +217,8 @@ struct MoreView: View {
                         if let e = errorBaja {
                             Text(e).font(.caption).foregroundStyle(Color.mediDanger).multilineTextAlignment(.center)
                         }
+                        EnlacesLegales()
+                            .padding(.top, 6)
                     }
                     .padding(20)
                 }

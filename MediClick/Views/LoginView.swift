@@ -47,7 +47,7 @@ struct LoginView: View {
                          + Text("Med").foregroundStyle(Color(hex: "2D6CB5")))
                             .font(.system(size: 28, weight: .medium))
                         
-                        Text("Turnos, historia clínica y recetas")
+                        Text("Turnos, agenda e historia clínica")
                             .font(.system(size: 14))
                             .foregroundStyle(Color.mediTextMuted)
                     }
@@ -162,6 +162,8 @@ struct LoginView: View {
                             .buttonStyle(MediButtonStyle(isSecondary: true))
                     }
                     .mediElevated(padding: 18)
+
+                    EnlacesLegales()
                     
                     Spacer().frame(height: 30)
                 }
@@ -324,7 +326,7 @@ struct RegisterView: View {
             PhotosPicker(selection: $itemCred, matching: .images) {
                 fotoBox(titulo: "Foto de la credencial o título (opcional)", data: r.fotoCredencial)
             }
-            Text("Verificamos que tu matrícula esté vigente en REFEPS para que puedas emitir recetas electrónicas.")
+            Text("Verificamos que tu matrícula esté vigente en REFEPS para validar tu cuenta profesional.")
                 .font(.footnote).foregroundStyle(Color.mediTextSoft).frame(maxWidth: .infinity, alignment: .leading)
         }
         .mediElevated(padding: 18)
@@ -341,6 +343,9 @@ struct RegisterView: View {
                 .font(.caption)
                 .foregroundStyle(r.password.isEmpty || MediValida.problemaClave(r.password) != nil ? Color.mediTextSoft : Color.mediPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            Text("Al crear la cuenta aceptás los términos y la política de privacidad.")
+                .font(.footnote).foregroundStyle(Color.mediTextSoft).frame(maxWidth: .infinity, alignment: .leading)
+            EnlacesLegales()
         }
         .mediElevated(padding: 18)
     }
