@@ -104,7 +104,6 @@ struct AgendaView: View {
                                     }
                                     .buttonStyle(MediPressStyle())
                                     .mediAparecer(i)
-                                    .mediScrollReveal()
                                 }
                             }
                         }
@@ -114,6 +113,8 @@ struct AgendaView: View {
                 }
             }
             .navigationTitle("Agenda")
+            // El calendario queda fijo arriba: con el título grande, al deslizar los turnos tapaba el nombre del mes
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack(spacing: 12) {
@@ -353,7 +354,7 @@ struct AgendaView: View {
     // MARK: - Weekday Labels (Lun Mar Mié ...)
     
     private var weekdayLabels: some View {
-        let symbols = calendar.veryShortWeekdaySymbols
+        let symbols = ["D", "L", "M", "M", "J", "V", "S"]
         let start = calendar.firstWeekday - 1
         let reordered: [String] = {
             var r: [String] = []
@@ -362,8 +363,8 @@ struct AgendaView: View {
         }()
         
         return HStack(spacing: 0) {
-            ForEach(reordered, id: \.self) { symbol in
-                Text(symbol.uppercased())
+            ForEach(Array(reordered.enumerated()), id: \.offset) { _, symbol in
+                Text(symbol)
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(Color.mediTextMuted)
                     .frame(maxWidth: .infinity)
@@ -488,7 +489,8 @@ struct AgendaView: View {
         let f = DateFormatter()
         f.locale = Locale(identifier: "es_AR")
         f.dateFormat = "EEEE d 'de' MMMM"
-        return f.string(from: selectedDate).capitalized
+        let texto = f.string(from: selectedDate)
+        return texto.prefix(1).uppercased() + texto.dropFirst()
     }
     
     private func currentWeekDates() -> [Date] {

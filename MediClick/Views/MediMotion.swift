@@ -260,8 +260,7 @@ extension View {
     func mediScrollReveal() -> some View {
         scrollTransition(.interactive, axis: .vertical) { contenido, fase in
             contenido
-                .opacity(fase.isIdentity ? 1 : 0.6)
-                .scaleEffect(fase.isIdentity ? 1 : 0.96)
+                .scaleEffect(fase.isIdentity ? 1 : 0.98) // sin transparencia: los datos se leen siempre
         }
     }
 
