@@ -1,37 +1,41 @@
 name: Build iOS
-
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
-
+on: { workflow_dispatch: {} }
 jobs:
-  validate:
+  simulador:
     runs-on: macos-15
+    strategy: { fail-fast: false, matrix: { caso: [antes, corregido] } }
     steps:
       - uses: actions/checkout@v4
-
-      - name: Select Xcode
+        with: { fetch-depth: 0 }
+      - name: Preparar
         run: |
-          XCODE=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1)
-          echo "Using: $XCODE"
-          sudo xcode-select -s "$XCODE"
-          xcodebuild -version
-
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Generate Xcode project
-        run: xcodegen generate
-
-      - name: Validate build (no signing)
+          [ "${{ matrix.caso }}" = antes ] && git checkout origin/agenda-completa -- MediClick || true
+          sed -i '' 's#https://tusrecetasmed.com#http://localhost:3977#' MediClick/Services/APIConfig.swift
+          python3 - <<'P'
+          p='MediClick/MediClickApp.swift'; s=open(p).read()
+          s=s.replace('                        await PushManager.shared.requestPermission()\n','')
+          a='                LoginView()\n                    .environment(authManager)\n'; assert a in s
+          s=s.replace(a,a+'                    .task { try? await Task.sleep(for: .seconds(3)); await authManager.login(email: "demo@demo.com", password: "x") }\n')
+          open(p,'w').write(s)
+          P
+          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"; brew install xcodegen >/dev/null 2>&1; xcodegen generate >/dev/null
+      - name: Compilar y correr
         run: |
-          xcodebuild clean build \
-            -project MediClick.xcodeproj \
-            -scheme MediClick \
-            -destination 'generic/platform=iOS Simulator' \
-            -skipPackagePluginValidation \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" > build.log 2>&1 && RC=0 || RC=$?; grep -E "error:|BUILD (SUCCEEDED|FAILED)" build.log | head -40; exit $RC
-          echo "✅ Build validated — full signing handled by Codemagic"
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if 'iPhone' in x['name']][-1])")
+          xcodebuild build -project MediClick.xcodeproj -scheme MediClick -destination "id=$U" -derivedDataPath dd CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="-" CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO PROVISIONING_PROFILE_SPECIFIER="" > b.log 2>&1 || { grep error: b.log | head; exit 1; }
+          A=$(ls -d dd/Build/Products/Debug-iphonesimulator/MediClick.app)
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" $A/Info.plist
+          codesign -f -s - --preserve-metadata=entitlements $A
+          (node prueba/mock.js > mock.log 2>&1 &)
+          xcrun simctl boot $U || true; xcrun simctl bootstatus $U >/dev/null
+          xcrun simctl install $U $A; xcrun simctl launch $U com.mediclick.app; sleep 40
+          xcrun simctl io $U screenshot 1-inicio.png
+          C=$(xcrun simctl get_app_container $U com.mediclick.app data); DB=$(find "$C" -name "MediClick.store" | head -1)
+          q(){ echo "RESULTADO ${{ matrix.caso }} $1: pacientes=$(sqlite3 "$DB" 'select count(*) from ZLOCALPATIENT') turnos=$(sqlite3 "$DB" 'select count(*) from ZLOCALAPPOINTMENT')"; }
+          q "al entrar"
+          xcrun simctl terminate $U com.mediclick.app; sleep 2; xcrun simctl launch $U com.mediclick.app; sleep 25; q "al reabrir"
+          xcrun simctl io $U screenshot 2-reabrir.png
+          sed 's/^/PEDIDO /' mock.log | sort | uniq -c
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "capturas-${{ matrix.caso }}", path: "*.png" }
