@@ -153,7 +153,8 @@ final class AuthManager {
         var provincia: String
         var matricula: String
         var especialidad: String
-        var fotoDni: Data?             // JPEG
+        var fotoDni: Data?             // JPEG, frente (obligatoria)
+        var fotoDniDorso: Data?        // JPEG, dorso (obligatoria)
         var fotoCredencial: Data?      // JPEG (opcional)
     }
 
@@ -169,6 +170,7 @@ final class AuthManager {
 
     /// Crea la cuenta, envía DNI + matrícula para verificar y deja la sesión iniciada. Devuelve un error legible o nil.
     func registrarMedico(_ r: RegistroMedico) async -> String? {
+        guard r.fotoDni != nil, r.fotoDniDorso != nil else { return "Subí las dos fotos de tu DNI: frente y dorso." }
         await MainActor.run { isLoading = true; errorMessage = nil }
         defer { Task { @MainActor in self.isLoading = false } }
         func post(_ path: String, _ body: [String: Any], method: String = "POST", token: String? = nil, org: String? = nil) async throws -> (Int, [String: Any]?) {
@@ -203,11 +205,13 @@ final class AuthManager {
             ]
             if r.tipoMatricula == "MP" { verif["province"] = r.provincia }
             if let f = r.fotoDni { verif["dniDocument"] = "data:image/jpeg;base64," + f.base64EncodedString() }
+            if let f = r.fotoDniDorso { verif["dniDocumentBack"] = "data:image/jpeg;base64," + f.base64EncodedString() }
             if let f = r.fotoCredencial { verif["document"] = "data:image/jpeg;base64," + f.base64EncodedString() }
-            let (vs, vj) = try await post("/api/v1/verification", verif, token: token, org: org)
+            // La cuenta ya existe: si falla el envío de las fotos se entra igual y se completa desde la web
+            let (vs, vj) = (try? await post("/api/v1/verification", verif, token: token, org: org)) ?? (599, ["message": "no se pudieron enviar las fotos"])
             _ = try? await post("/api/v1/profile", ["titlePrefix": r.prefijo], method: "PUT", token: token, org: org)
             try await processLoginResponse(json)
-            if vs >= 400 { return "Cuenta creada. Falta verificar la matrícula: \(mensaje(vj)). Completalo en Perfil." }
+            if vs >= 400 { return "Cuenta creada. Falta verificar la matrícula: \(mensaje(vj)). Completalo en tusrecetasmed.com/portal." }
             return nil
         } catch {
             return "Sin conexión. Revisá internet e intentá de nuevo."

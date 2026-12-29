@@ -155,7 +155,7 @@ struct LoginView: View {
                         Text("¿Sos profesional de la salud y todavía no tenés cuenta?")
                             .font(.subheadline.weight(.semibold)).foregroundStyle(Color.mediText)
                             .multilineTextAlignment(.center)
-                        Text("Creala en 2 minutos y usá todo gratis durante 7 días. Sin tarjeta.")
+                        Text("Creala en 2 minutos. Verificamos tu matrícula y empezás tus 7 días gratis. Sin tarjeta.")
                             .font(.footnote).foregroundStyle(Color.mediTextSoft)
                             .multilineTextAlignment(.center)
                         Button { showRegister = true } label: { Text("Crear mi cuenta") }
@@ -198,10 +198,11 @@ struct RegisterView: View {
     @Environment(AuthManager.self) private var auth
     @State private var r = AuthManager.RegistroMedico(prefijo: "Dr.", nombre: "", apellido: "", dni: "", email: "", celular: "",
                                                        password: "", tipoMatricula: "MP", provincia: "Entre Ríos", matricula: "",
-                                                       especialidad: "Clínica médica", fotoDni: nil, fotoCredencial: nil)
+                                                       especialidad: "Clínica médica", fotoDni: nil, fotoDniDorso: nil, fotoCredencial: nil)
     @State private var refeps: AuthManager.RefepsCheck?
     @State private var consultando = false
     @State private var itemDni: PhotosPickerItem?
+    @State private var itemDorso: PhotosPickerItem?
     @State private var itemCred: PhotosPickerItem?
     @State private var error: String?
     @State private var paso = 1
@@ -212,7 +213,7 @@ struct RegisterView: View {
 
     private var paso1OK: Bool {
         !r.nombre.trimmingCharacters(in: .whitespaces).isEmpty && !r.apellido.trimmingCharacters(in: .whitespaces).isEmpty
-            && r.dni.filter(\.isNumber).count >= 7 && r.fotoDni != nil
+            && r.dni.filter(\.isNumber).count >= 7 && r.fotoDni != nil && r.fotoDniDorso != nil
     }
     private var paso2OK: Bool { !r.matricula.isEmpty && (r.tipoMatricula == "MN" || !r.provincia.isEmpty) }
     private var paso3OK: Bool { r.email.contains("@") && MediValida.problemaClave(r.password) == nil }
@@ -265,6 +266,7 @@ struct RegisterView: View {
                 }
             }
             .onChange(of: itemDni) { _, it in Task { r.fotoDni = await jpeg(it) } }
+            .onChange(of: itemDorso) { _, it in Task { r.fotoDniDorso = await jpeg(it) } }
             .onChange(of: itemCred) { _, it in Task { r.fotoCredencial = await jpeg(it) } }
         }
     }
@@ -301,9 +303,12 @@ struct RegisterView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             PhotosPicker(selection: $itemDni, matching: .images) {
-                fotoBox(titulo: "Foto del documento *", data: r.fotoDni)
+                fotoBox(titulo: "Frente del DNI *", data: r.fotoDni)
             }
-            Text("Subí una foto de tu DNI. Nos permite reforzar la seguridad y evitar la suspensión de tu cuenta.")
+            PhotosPicker(selection: $itemDorso, matching: .images) {
+                fotoBox(titulo: "Dorso del DNI *", data: r.fotoDniDorso)
+            }
+            Text("Las dos fotos son obligatorias, claras y legibles. Nos permite reforzar la seguridad y evitar la suspensión de tu cuenta.")
                 .font(.footnote).foregroundStyle(Color.mediTextSoft).frame(maxWidth: .infinity, alignment: .leading)
         }
         .mediElevated(padding: 18)

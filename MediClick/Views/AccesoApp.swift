@@ -7,10 +7,10 @@ struct AccesoApp<Contenido: View>: View {
     @Environment(\.scenePhase) private var fase
     @ViewBuilder var contenido: () -> Contenido
 
-    private enum Estado: Equatable { case revisando, permitido, bloqueado(String) }
+    private enum Estado: Equatable { case revisando, permitido, bloqueado(String, matricula: Bool) }
     @State private var estado: Estado = UserDefaults.standard.bool(forKey: "app_acceso_ok") ? .permitido : .revisando
 
-    private struct Resp: Decodable { let permitido: Bool; let motivo: String?; let diasPrueba: Int? }
+    private struct Resp: Decodable { let permitido: Bool; let motivo: String?; let code: String?; let diasPrueba: Int? }
 
     var body: some View {
         Group {
@@ -18,8 +18,8 @@ struct AccesoApp<Contenido: View>: View {
             case .permitido: contenido()
             case .revisando:
                 MarcaAnimada()
-            case .bloqueado(let motivo):
-                SinPlanView(motivo: motivo) { await revisar() } salir: { auth.logout() }
+            case .bloqueado(let motivo, let matricula):
+                SinPlanView(motivo: motivo, matricula: matricula) { await revisar() } salir: { auth.logout() }
             }
         }
         .task { await revisar() }
@@ -38,17 +38,18 @@ struct AccesoApp<Contenido: View>: View {
                 Task { await TemaApp.shared.cargar() }
             }
             withAnimation(.snappy) {
-                estado = r.permitido ? .permitido : .bloqueado(r.motivo ?? "Tu cuenta no tiene un plan activo.")
+                estado = r.permitido ? .permitido : .bloqueado(r.motivo ?? "Tu cuenta no tiene un plan activo.", matricula: r.code == "matricula_en_revision")
             }
         } catch {
             // Sin conexión: si ya estaba habilitada se sigue usando; si no, se muestra el aviso
-            if estado == .revisando { estado = .bloqueado("No pudimos verificar tu plan. Revisá tu conexión e intentá de nuevo.") }
+            if estado == .revisando { estado = .bloqueado("No pudimos verificar tu plan. Revisá tu conexión e intentá de nuevo.", matricula: false) }
         }
     }
 }
 
 private struct SinPlanView: View {
     let motivo: String
+    let matricula: Bool
     let reintentar: () async -> Void
     let salir: () -> Void
     @State private var revisando = false
@@ -61,7 +62,7 @@ private struct SinPlanView: View {
                     .font(.system(size: 54))
                     .foregroundStyle(LinearGradient.medi([.mediCyan, .mediSky]))
                     .symbolEffect(.bounce, value: revisando)
-                Text("Activá tu plan para usar la app")
+                Text(matricula ? "Tu cuenta está bloqueada hasta verificar tu matrícula" : "Activá tu plan para usar la app")
                     .font(.mediHeadline(20))
                     .foregroundStyle(Color.mediText)
                     .multilineTextAlignment(.center)
@@ -72,7 +73,7 @@ private struct SinPlanView: View {
                 Button {
                     Task { revisando = true; await reintentar(); revisando = false }
                 } label: {
-                    if revisando { ProgressView().tint(.white) } else { Label("Ya lo activé, revisar de nuevo", systemImage: "arrow.clockwise") }
+                    if revisando { ProgressView().tint(.white) } else { Label(matricula ? "Revisar de nuevo" : "Ya lo activé, revisar de nuevo", systemImage: "arrow.clockwise") }
                 }
                 .buttonStyle(MediButtonStyle())
                 Button("Cerrar sesión", action: salir)
