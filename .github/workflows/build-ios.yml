@@ -1,41 +1,39 @@
 name: Build iOS
 on: { workflow_dispatch: {} }
+permissions: { contents: write }
 jobs:
-  simulador:
+  capturas:
     runs-on: macos-15
-    strategy: { fail-fast: false, matrix: { caso: [corregido] } }
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - name: Preparar
+      - name: Compilar
         run: |
-          [ "${{ matrix.caso }}" = antes ] && git checkout origin/agenda-completa -- MediClick || true
-          sed -i '' 's#https://tusrecetasmed.com#http://localhost:3977#' MediClick/Services/APIConfig.swift
-          python3 - <<'P'
-          p='MediClick/MediClickApp.swift'; s=open(p).read()
-          s=s.replace('                        await PushManager.shared.requestPermission()\n','')
-          a='                LoginView()\n                    .environment(authManager)\n'; assert a in s
-          s=s.replace(a,a+'                    .task { try? await Task.sleep(for: .seconds(3)); await authManager.login(email: "demo@demo.com", password: "x") }\n')
-          open(p,'w').write(s)
-          P
+          sudo systemsetup -settimezone America/Argentina/Buenos_Aires >/dev/null 2>&1 || true; date
+          python3 prueba/preparar.py
           sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"; brew install xcodegen >/dev/null 2>&1; xcodegen generate >/dev/null
-      - name: Compilar y correr
-        run: |
-          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if 'iPhone' in x['name']][-1])")
-          xcodebuild build -project MediClick.xcodeproj -scheme MediClick -destination "id=$U" -derivedDataPath dd CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="-" CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO PROVISIONING_PROFILE_SPECIFIER="" > b.log 2>&1 || { grep error: b.log | head; exit 1; }
-          A=$(ls -d dd/Build/Products/Debug-iphonesimulator/MediClick.app)
+          xcodebuild build -project MediClick.xcodeproj -scheme MediClick -destination "generic/platform=iOS Simulator" -derivedDataPath dd CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="-" CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO PROVISIONING_PROFILE_SPECIFIER="" > b.log 2>&1 || { grep error: b.log | head; exit 1; }
+          A=dd/Build/Products/Debug-iphonesimulator/MediClick.app
           /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" $A/Info.plist
           codesign -f -s - --preserve-metadata=entitlements $A
+      - name: Capturar
+        run: |
           (node prueba/mock.js > mock.log 2>&1 &)
-          xcrun simctl boot $U || true; xcrun simctl bootstatus $U >/dev/null
-          xcrun simctl install $U $A; xcrun simctl launch $U com.mediclick.app; sleep 40
-          xcrun simctl io $U screenshot 1-inicio.png
-          C=$(xcrun simctl get_app_container $U com.mediclick.app data); DB=$(find "$C" -name "MediClick.store" | head -1)
-          q(){ echo "RESULTADO ${{ matrix.caso }} $1: pacientes=$(sqlite3 "$DB" 'select count(*) from ZLOCALPATIENT') turnos=$(sqlite3 "$DB" 'select count(*) from ZLOCALAPPOINTMENT')"; }
-          q "al entrar"
-          xcrun simctl terminate $U com.mediclick.app; sleep 2; xcrun simctl launch $U com.mediclick.app; sleep 25; q "al reabrir"
-          xcrun simctl io $U screenshot 2-reabrir.png
-          sed 's/^/PEDIDO /' mock.log | sort | uniq -c
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: "capturas-${{ matrix.caso }}", path: "*.png" }
+          A=dd/Build/Products/Debug-iphonesimulator/MediClick.app; mkdir -p png; X="-AppleLanguages (es-AR) -AppleLocale es_AR"
+          for K in "iphone|Pro Max" "ipad|iPad Pro 13|iPad Air 13"; do
+            T=${K%%|*}
+            U=$(K="$K" python3 -c "
+          import json,os,subprocess as s
+          d=json.loads(s.check_output(['xcrun','simctl','list','devices','available','-j']))['devices'];q=os.environ['K'].split('|')[1:]
+          print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if any(n in x['name'] for n in q)][-1])")
+            xcrun simctl list devices | grep $U | head -1
+            xcrun simctl boot $U || true; xcrun simctl bootstatus $U >/dev/null
+            xcrun simctl status_bar $U override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
+            xcrun simctl install $U $A; xcrun simctl launch $U com.mediclick.app -AppleLanguages "(es-AR)" -AppleLocale es_AR; sleep 45
+            for n in 0 1 2 3 4; do xcrun simctl terminate $U com.mediclick.app || true; sleep 2; xcrun simctl launch $U com.mediclick.app -captura $n -AppleLanguages "(es-AR)" -AppleLocale es_AR; sleep 14; xcrun simctl io $U screenshot png/$T-$n.png; done
+            xcrun simctl shutdown $U
+          done
+          sips -g pixelWidth -g pixelHeight png/*.png | grep -E "png|pixel"
+      - name: Guardar
+        run: |
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git checkout -q --orphan capturas-png; git rm -rfq --cached . ; git add -f png/*.png; git commit -qm "Capturas con datos ficticios"; git push -f origin capturas-png
