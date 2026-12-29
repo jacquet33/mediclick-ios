@@ -287,6 +287,7 @@ final class AuthManager {
     func logout() {
         WidgetSync.olvidar()
         PushManager.shared.darDeBajaAlSalir()
+        DatosDeCuenta.borrarArchivosTemporales()
         KeychainHelper.delete(key: "access_token")
         KeychainHelper.delete(key: "refresh_token")
         KeychainHelper.delete(key: "segundo_factor")

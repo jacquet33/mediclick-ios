@@ -42,6 +42,13 @@ struct CierreConsultaView: View {
             Group {
                 if cargando {
                     ProgressView().tint(.mediTeal).frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if datos == nil {
+                    // Sin los datos del turno no se muestra el formulario: guardarlo vacío pisaría un resumen ya cargado
+                    VStack(spacing: 14) {
+                        Text(error ?? "No pudimos cargar la consulta").font(.system(size: 15)).foregroundStyle(Color.mediTextSoft).multilineTextAlignment(.center)
+                        Button("Reintentar") { cargando = true; error = nil; Task { await cargar() } }.buttonStyle(MediButtonStyle())
+                    }
+                    .padding(28).frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     formulario
                 }

@@ -149,6 +149,8 @@ struct SecondaryDiagnosisPayload: Encodable {
 
 struct MedicalRecordsListView: View {
     let patientId: String
+    /// Se creó o editó una historia: la ficha del paciente se vuelve a cargar
+    var onCambio: () -> Void = {}
     @State private var records: [MedicalRecord] = []
     @State private var isLoading = true
     @State private var showNewRecord = false
@@ -194,11 +196,13 @@ struct MedicalRecordsListView: View {
         .task { await loadRecords() }
         .sheet(isPresented: $showNewRecord) {
             NewMedicalRecordView(patientId: patientId) {
+                onCambio()
                 Task { await loadRecords() }
             }
         }
         .sheet(item: $selectedRecord) { record in
             MedicalRecordDetailView(record: record, patientId: patientId) {
+                onCambio()
                 Task { await loadRecords() }
             }
         }

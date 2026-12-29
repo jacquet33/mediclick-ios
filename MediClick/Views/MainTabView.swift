@@ -2,6 +2,8 @@ import SwiftUI
 
 struct MainTabView: View {
     @State private var selectedTab = 0
+    /// Al salir de una pestaña se rearma: no queda abierta la ficha del paciente anterior ni la búsqueda
+    @State private var vuelta: [Int: Int] = [:]
     @Environment(\.scenePhase) private var fase
     private var plataforma = PlataformaConfig.shared
 
@@ -11,26 +13,27 @@ struct MainTabView: View {
                 .tabItem { Label("Inicio", systemImage: "heart.text.clipboard") }
                 .tag(0)
 
-            AgendaView()
+            AgendaView().id("agenda-\(vuelta[1, default: 0])")
                 .tabItem { Label("Agenda", systemImage: "calendar.badge.clock") }
                 .tag(1)
 
-            PatientsView()
+            PatientsView().id("pacientes-\(vuelta[2, default: 0])")
                 .tabItem { Label("Pacientes", systemImage: "person.2.fill") }
                 .tag(2)
 
             if plataforma.recetas {
-                PrescriptionsView()
+                PrescriptionsView().id("recetas-\(vuelta[3, default: 0])")
                     .tabItem { Label("Recetas", systemImage: "cross.case.fill") }
                     .tag(3)
             }
 
-            MoreView(selectedTab: $selectedTab)
+            MoreView(selectedTab: $selectedTab).id("mas-\(vuelta[4, default: 0])")
                 .tabItem { Label("Más", systemImage: "square.grid.2x2.fill") }
                 .tag(4)
         }
         .tint(Color.mediPrimary)
         .sensoryFeedback(.selection, trigger: selectedTab)
+        .onChange(of: selectedTab) { anterior, _ in vuelta[anterior, default: 0] += 1 }
         .mediExitoHost()
         .task { await plataforma.cargar(); await WidgetSync.preparar() }
         .onChange(of: fase) { _, f in if f == .active { Task { await plataforma.cargar() } } }

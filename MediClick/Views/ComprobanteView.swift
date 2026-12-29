@@ -136,8 +136,8 @@ struct ComprobanteView: View {
             let b: Borrador = try await APIClient.shared.get("/api/v1/cobros/borrador", query: q)
             await MainActor.run {
                 d = b
-                if let i = b.importe { importe = i.truncatingRemainder(dividingBy: 1) == 0 ? String(Int(i)) : String(i) }
-                prestacion = b.prestacion; codigo = b.codigoPrestacion; obraSocial = b.obraSocial; afiliado = b.nroAfiliado; diagnostico = b.diagnostico
+                // El servidor sugiere importe, prestación y código del último comprobante, que puede ser de otro paciente: no se precargan
+                obraSocial = b.obraSocial; afiliado = b.nroAfiliado; diagnostico = b.diagnostico
                 if let f = SegFecha.isoDia.date(from: b.fecha) { fecha = f }
                 cuit = b.fiscales.cuit; condicion = b.fiscales.condicionIva; domicilio = b.fiscales.domicilio
             }

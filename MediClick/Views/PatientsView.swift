@@ -228,7 +228,7 @@ struct PatientDetailView: View {
                         case 2: prescriptionsView(h.prescriptions)
                         case 3:
                             let pid = patient.remoteId?.uuidString ?? patient.id.uuidString
-                            MedicalRecordsListView(patientId: pid)
+                            MedicalRecordsListView(patientId: pid) { Task { await loadHistory() } }
                         default: EmptyView()
                         }
                     }

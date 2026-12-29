@@ -36,6 +36,14 @@ enum DatosDeCuenta {
         UserDefaults.standard.set(cuenta, forKey: marca)
     }
 
+    /// Borra los PDF que quedan en el teléfono al compartir historias, recetas y comprobantes
+    static func borrarArchivosTemporales() {
+        let fm = FileManager.default
+        for u in (try? fm.contentsOfDirectory(at: fm.temporaryDirectory, includingPropertiesForKeys: nil)) ?? [] where u.pathExtension.lowercased() == "pdf" {
+            try? fm.removeItem(at: u)
+        }
+    }
+
     /// Borra las copias del teléfono (no toca el servidor)
     @MainActor
     static func borrarCopias(_ context: ModelContext) throws {
@@ -232,6 +240,7 @@ struct SoloMisDatos<Contenido: View>: View {
     @MainActor
     private func preparar() async {
         let c = cuenta
+        DatosDeCuenta.borrarArchivosTemporales()
         guard DatosDeCuenta.medico != nil else { return }   // se está cerrando la sesión
         error = false
         // Un ciclo para que se cierren las pantallas que muestran los datos anteriores
