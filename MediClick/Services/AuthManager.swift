@@ -35,6 +35,11 @@ final class AuthManager {
         if KeychainHelper.load(key: "access_token") != nil {
             isAuthenticated = true
             restoreDoctorData()
+            // Sesiones guardadas por versiones anteriores sin el identificador del médico
+            if doctorId.isEmpty, let m = DatosDeCuenta.medico {
+                doctorId = m
+                UserDefaults.standard.set(m, forKey: "doctor_id")
+            }
         }
     }
     
@@ -95,7 +100,8 @@ final class AuthManager {
         }
 
         let doc = json?["doctor"] as? [String: Any]
-        let dId = doc?["id"] as? String ?? ""
+        // El login manda "user_id"; el alta manda "id". El token siempre trae el mismo dato.
+        let dId = (doc?["id"] as? String) ?? (doc?["user_id"] as? String) ?? DatosDeCuenta.medico ?? ""
         let fName = (doc?["first_name"] as? String) ?? (doc?["firstName"] as? String) ?? ""
         let lName = (doc?["last_name"] as? String) ?? (doc?["lastName"] as? String) ?? ""
         let mail = doc?["email"] as? String ?? ""

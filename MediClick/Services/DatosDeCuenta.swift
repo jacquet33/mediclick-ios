@@ -7,11 +7,23 @@ import SwiftData
 enum DatosDeCuenta {
     private static let marca = "datos_locales_de"
 
+    /// Médico con sesión iniciada: sale del propio token de acceso (campo "sub"), que siempre lo trae.
+    static var medico: String? {
+        guard let token = KeychainHelper.load(key: "access_token") else { return nil }
+        let partes = token.split(separator: ".")
+        guard partes.count == 3 else { return nil }
+        var b = partes[1].replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        while b.count % 4 != 0 { b += "=" }
+        guard let d = Data(base64Encoded: b),
+              let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
+              let sub = j["sub"] as? String, !sub.isEmpty else { return nil }
+        return sub.lowercased()
+    }
+
     /// Cuenta + consultorio con sesión iniciada; nil si no hay sesión
     static var actual: String? {
-        guard KeychainHelper.load(key: "access_token") != nil,
-              let doctor = UserDefaults.standard.string(forKey: "doctor_id"), !doctor.isEmpty else { return nil }
-        return "\(doctor)|\(UserDefaults.standard.string(forKey: "active_org_id") ?? "")".lowercased()
+        guard let medico else { return nil }
+        return "\(medico)|\(UserDefaults.standard.string(forKey: "active_org_id") ?? "")".lowercased()
     }
 
     static func esDe(_ cuenta: String) -> Bool { UserDefaults.standard.string(forKey: marca) == cuenta }
@@ -192,7 +204,9 @@ struct SoloMisDatos<Contenido: View>: View {
     @State private var lista: String?
     @State private var error = false
 
-    private var cuenta: String { "\(auth.doctorId)|\(auth.activeOrganization?.id ?? "")".lowercased() }
+    private var cuenta: String {
+        "\(DatosDeCuenta.medico ?? "")|\(auth.activeOrganization?.id ?? UserDefaults.standard.string(forKey: "active_org_id") ?? "")".lowercased()
+    }
 
     var body: some View {
         Group {
@@ -218,6 +232,7 @@ struct SoloMisDatos<Contenido: View>: View {
     @MainActor
     private func preparar() async {
         let c = cuenta
+        guard DatosDeCuenta.medico != nil else { return }   // se está cerrando la sesión
         error = false
         // Un ciclo para que se cierren las pantallas que muestran los datos anteriores
         await Task.yield()
