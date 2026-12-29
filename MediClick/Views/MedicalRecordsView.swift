@@ -281,6 +281,76 @@ struct MedicalRecordsListView: View {
     }
 }
 
+// MARK: - Encabezado del paciente
+
+/// Datos del paciente fijos arriba de la historia clínica: hacen falta para escribir órdenes sin salir de la pantalla
+struct EncabezadoPaciente: View {
+    let patientId: String
+
+    private struct Datos: Decodable {
+        let firstName: String?
+        let lastName: String?
+        let dni: String?
+        let dateOfBirth: String?
+        let insuranceProvider: String?
+        let insurancePlan: String?
+        let insuranceNumber: String?
+        let phone: String?
+    }
+    @State private var p: Datos?
+    @State private var fallo = false
+
+    private var particular: Bool {
+        let c = (p?.insuranceProvider ?? "").trimmingCharacters(in: .whitespaces)
+        return c.isEmpty || c.lowercased() == "particular"
+    }
+
+    private var nacimiento: String? {
+        guard let iso = p?.dateOfBirth?.prefix(10), iso.count == 10 else { return nil }
+        let s = iso.split(separator: "-")
+        guard s.count == 3, let a = Int(s[0]), let m = Int(s[1]), let d = Int(s[2]) else { return nil }
+        let hoy = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: .now)
+        var edad = (hoy.year ?? a) - a
+        if ((hoy.month ?? 0), (hoy.day ?? 0)) < (m, d) { edad -= 1 }
+        return "\(s[2])/\(s[1])/\(s[0]) (\(edad) años)"
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let p {
+                Text([p.lastName, p.firstName].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
+                    .font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.mediText)
+                HStack(spacing: 14) { dato("DNI", p.dni); dato("Nac.", nacimiento) }
+                HStack(spacing: 14) {
+                    dato("Cobertura", particular ? "Particular" : [p.insuranceProvider, p.insurancePlan].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
+                    if !particular { dato("Afiliado", p.insuranceNumber) }
+                }
+            } else if fallo {
+                Button("No pudimos cargar los datos del paciente. Reintentar") { Task { await cargar() } }.font(.system(size: 13))
+            } else {
+                ProgressView().frame(maxWidth: .infinity)
+            }
+        }
+        .textSelection(.enabled)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 20).padding(.vertical, 10)
+        .background(Color.mediSurface)
+        .overlay(alignment: .bottom) { Divider() }
+        .task { await cargar() }
+    }
+
+    private func dato(_ titulo: String, _ valor: String?) -> some View {
+        let falta = (valor ?? "").isEmpty
+        return (Text(titulo + " ").foregroundStyle(Color.mediTextSoft) + Text(falta ? "sin cargar" : valor!).fontWeight(.medium).foregroundStyle(falta ? Color.mediDanger : Color.mediText))
+            .font(.system(size: 13))
+    }
+
+    private func cargar() async {
+        fallo = false
+        do { p = try await APIClient.shared.get("/api/v1/patients/\(patientId)") } catch { fallo = p == nil }
+    }
+}
+
 // MARK: - Record Detail View
 
 struct MedicalRecordDetailView: View {
@@ -507,6 +577,7 @@ struct MedicalRecordDetailView: View {
                     .padding(20)
                 }
             }
+            .safeAreaInset(edge: .top, spacing: 0) { EncabezadoPaciente(patientId: patientId) }
             .navigationTitle("Historia Clínica")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -726,6 +797,7 @@ struct NewMedicalRecordView: View {
                     .padding(20)
                 }
             }
+            .safeAreaInset(edge: .top, spacing: 0) { EncabezadoPaciente(patientId: patientId) }
             .navigationTitle(isEditing ? "Editar Historia Clínica" : "Historia Clínica")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
