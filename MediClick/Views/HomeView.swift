@@ -164,7 +164,7 @@ struct HomeView: View {
                                                subtitle: "Tu agenda de hoy está libre")
                                 .mediCard()
                             } else {
-                                ForEach(Array(todayAppointments.prefix(5).enumerated()), id: \.element.id) { i, appt in
+                                ForEach(Array(todayAppointments.enumerated()), id: \.element.id) { i, appt in
                                     AppointmentRowPro(appointment: appt)
                                         .mediAparecer(i + 6)
                                         .mediScrollReveal()
