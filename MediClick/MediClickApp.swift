@@ -129,7 +129,7 @@ struct MediClickApp: App {
 
     @ViewBuilder private var principal: some View {
             if authManager.isAuthenticated {
-                AccesoApp { MainTabView() }
+                AccesoApp { SoloMisDatos { MainTabView() } }
                     .environment(authManager)
                     .sheet(isPresented: $segundoFactor.visible) { SegundoFactorSheet() }
                     .task {
@@ -145,6 +145,11 @@ struct MediClickApp: App {
             } else {
                 LoginView()
                     .environment(authManager)
+                    // Sin sesión no queda ningún paciente guardado en el teléfono
+                    .task {
+                        await Task.yield()
+                        try? DatosDeCuenta.borrarCopias(modelContainer.mainContext)
+                    }
             }
     }
 }

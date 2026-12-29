@@ -17,6 +17,9 @@ actor APIClient {
         cfg.timeoutIntervalForRequest = 30
         cfg.timeoutIntervalForResource = 60
         cfg.waitsForConnectivity = true
+        // Las respuestas llevan datos de pacientes: no se guardan en el disco del teléfono
+        cfg.urlCache = nil
+        cfg.requestCachePolicy = .reloadIgnoringLocalCacheData
         return URLSession(configuration: cfg)
     }()
 

@@ -276,16 +276,18 @@ final class AuthManager {
     
     func logout() {
         WidgetSync.olvidar()
+        PushManager.shared.darDeBajaAlSalir()
         KeychainHelper.delete(key: "access_token")
         KeychainHelper.delete(key: "refresh_token")
         KeychainHelper.delete(key: "segundo_factor")
         UserDefaults.standard.removeObject(forKey: "doctor_data")
         // La foto y los colores son de esta cuenta: no quedan para el próximo que inicie sesión
-        for k in ["profile_image", "title_prefix", "tema_primario", "tema_fondo", "tema_nombre", "dias_prueba", "primeros_pasos", "pp_personalizar", "pp_horarios", "pp_link"] { UserDefaults.standard.removeObject(forKey: k) }
+        for k in ["profile_image", "title_prefix", "tema_primario", "tema_fondo", "tema_nombre", "dias_prueba", "primeros_pasos", "pp_personalizar", "pp_horarios", "pp_link", "doctor_id", "active_org_id", "app_acceso_ok"] { UserDefaults.standard.removeObject(forKey: k) }
         TemaApp.shared.aplicar(primario: nil, fondo: nil)
         isAuthenticated = false
         organizations = []
         activeOrganization = nil
+        doctorId = ""
         firstName = ""; lastName = ""; email = ""; medicalLicense = ""; avatarUrl = nil
     }
     

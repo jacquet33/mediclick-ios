@@ -139,6 +139,21 @@ final class PushManager: NSObject {
         } catch { return "No se pudo probar: \(error.localizedDescription)" }
     }
 
+    /// Al cerrar sesión este iPhone deja de recibir avisos de esa cuenta (llevan nombres de pacientes).
+    /// Toma el token de acceso antes de que se borre del llavero.
+    func darDeBajaAlSalir() {
+        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+        guard let tok = deviceToken ?? UserDefaults.standard.string(forKey: "apns_device_token"),
+              let acceso = KeychainHelper.load(key: "access_token"),
+              let url = URL(string: "\(APIConfig.baseURL)/api/v1/push/unregister") else { return }
+        var req = URLRequest(url: url)
+        req.httpMethod = "DELETE"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.setValue("Bearer \(acceso)", forHTTPHeaderField: "Authorization")
+        req.httpBody = try? JSONEncoder().encode(["token": tok])
+        Task { _ = try? await URLSession.shared.data(for: req) }
+    }
+
     /// Desregistrar al hacer logout
     func unregister() async {
         guard let tok = deviceToken ?? UserDefaults.standard.string(forKey: "apns_device_token") else { return }

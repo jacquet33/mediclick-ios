@@ -32,7 +32,9 @@ enum RecetasSync {
     /// que todavía no están en el teléfono se omiten hasta que se sincronicen los pacientes.
     @MainActor
     static func sincronizar(_ context: ModelContext) async {
-        guard let remotas: [RemoteRx] = try? await APIClient.shared.get("/api/v1/prescriptions") else { return }
+        let cuenta = DatosDeCuenta.actual
+        guard let remotas: [RemoteRx] = try? await APIClient.shared.get("/api/v1/prescriptions"),
+              let cuenta, cuenta == DatosDeCuenta.actual, DatosDeCuenta.esDe(cuenta) else { return }
         let locales = (try? context.fetch(FetchDescriptor<LocalPrescription>())) ?? []
         let pacientes = (try? context.fetch(FetchDescriptor<LocalPatient>())) ?? []
         var porRemoto: [UUID: LocalPrescription] = [:]

@@ -190,6 +190,7 @@ struct AgendaView: View {
         let f = DateFormatter()
         f.dateFormat = "yyyy-MM-dd"
         let dateStr = f.string(from: date)
+        let cuenta = DatosDeCuenta.actual
 
         do {
             let response: AgendaResponse = try await APIClient.shared.get(
@@ -198,6 +199,8 @@ struct AgendaView: View {
             )
 
             await MainActor.run {
+                // Si mientras tanto se cambió de cuenta, esta respuesta ya no corresponde
+                guard let cuenta, cuenta == DatosDeCuenta.actual, DatosDeCuenta.esDe(cuenta) else { return }
                 mergeServerAppointments(response.appointments, on: date)
             }
         } catch {
