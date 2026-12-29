@@ -101,6 +101,86 @@ enum DatosDeCuenta {
             pagina += 1
         }
     }
+
+    // MARK: - Turnos
+
+    private struct Turno: Decodable {
+        let id: UUID
+        let status: String
+        let date: String
+        let startTime: String
+        let endTime: String
+        let reason: String?
+        let notes: String?
+        let isFirstVisit: Bool?
+        let patientId: UUID?
+        let patientName: String?
+        let patientPhone: String?
+        let insuranceProvider: String?
+    }
+
+    /// Baja los turnos del último mes y los próximos 6, para que Inicio y el calendario se vean completos sin tocar cada día
+    @MainActor
+    static func bajarTurnos(_ cuenta: String, _ context: ModelContext) async {
+        let cal = Calendar.current
+        let hoy = cal.startOfDay(for: Date())
+        guard let desde = cal.date(byAdding: .day, value: -31, to: hoy), let hasta = cal.date(byAdding: .day, value: 183, to: hoy) else { return }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        guard let remotos: [Turno] = try? await APIClient.shared.get("/api/v1/appointments", query: ["from": f.string(from: desde), "to": f.string(from: hasta)]),
+              !Task.isCancelled, actual == cuenta, esDe(cuenta) else { return }
+
+        var pacientes: [UUID: LocalPatient] = [:]
+        for p in (try? context.fetch(FetchDescriptor<LocalPatient>())) ?? [] { if let id = p.remoteId { pacientes[id] = p } }
+        var locales: [UUID: LocalAppointment] = [:]
+        for a in (try? context.fetch(FetchDescriptor<LocalAppointment>())) ?? [] { if let id = a.remoteId { locales[id] = a } }
+
+        func momento(_ dia: Date, _ hora: String) -> Date {
+            let h = hora.split(separator: ":").compactMap { Int($0) }
+            return cal.date(bySettingHour: h.first ?? 0, minute: h.count > 1 ? h[1] : 0, second: 0, of: dia) ?? dia
+        }
+
+        for t in remotos {
+            guard let dia = f.date(from: String(t.date.prefix(10))) else { continue }
+            let turno: LocalAppointment
+            if let ya = locales[t.id] { turno = ya } else {
+                if t.status == "cancelled" { continue }
+                let paciente: LocalPatient
+                if let pid = t.patientId, let p = pacientes[pid] { paciente = p } else {
+                    let partes = (t.patientName ?? "Paciente").split(separator: " ", maxSplits: 1).map(String.init)
+                    paciente = LocalPatient(doctorId: UUID(), firstName: partes.first ?? "Paciente", lastName: partes.count > 1 ? partes[1] : "")
+                    paciente.remoteId = t.patientId
+                    paciente.phone = t.patientPhone
+                    paciente.insuranceProvider = t.insuranceProvider
+                    paciente.syncStatus = .synced
+                    context.insert(paciente)
+                    if let pid = t.patientId { pacientes[pid] = paciente }
+                }
+                turno = LocalAppointment(doctorId: UUID(), patient: paciente, date: dia, startTime: dia, endTime: dia)
+                turno.remoteId = t.id
+                context.insert(turno)
+                locales[t.id] = turno
+            }
+            turno.date = dia
+            turno.startTime = momento(dia, t.startTime)
+            turno.endTime = momento(dia, t.endTime)
+            turno.status = t.status
+            turno.reason = t.reason
+            turno.notes = t.notes
+            turno.isFirstVisit = t.isFirstVisit ?? false
+            turno.syncStatus = .synced
+            turno.lastSyncedAt = Date()
+        }
+        try? context.save()
+    }
+
+    /// Pacientes primero, así los turnos se enlazan con su ficha
+    @MainActor
+    static func bajarTodo(_ cuenta: String, _ context: ModelContext) async {
+        await bajarPacientes(cuenta, context)
+        await bajarTurnos(cuenta, context)
+    }
 }
 
 /// Muestra la app recién cuando las copias del teléfono son de la cuenta que inició sesión.
@@ -131,7 +211,7 @@ struct SoloMisDatos<Contenido: View>: View {
         }
         .task(id: cuenta) { await preparar() }
         .onChange(of: fase) { _, f in
-            if f == .active, lista == cuenta { Task { await DatosDeCuenta.bajarPacientes(cuenta, context) } }
+            if f == .active, lista == cuenta { Task { await DatosDeCuenta.bajarTodo(cuenta, context) } }
         }
     }
 
@@ -143,6 +223,6 @@ struct SoloMisDatos<Contenido: View>: View {
         await Task.yield()
         do { try DatosDeCuenta.preparar(c, context) } catch { self.error = true; return }
         lista = c
-        await DatosDeCuenta.bajarPacientes(c, context)
+        await DatosDeCuenta.bajarTodo(c, context)
     }
 }
