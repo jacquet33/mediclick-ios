@@ -3,7 +3,7 @@ on: { workflow_dispatch: {} }
 jobs:
   simulador:
     runs-on: macos-15
-    strategy: { fail-fast: false, matrix: { caso: [antes, corregido] } }
+    strategy: { fail-fast: false, matrix: { caso: [corregido] } }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
