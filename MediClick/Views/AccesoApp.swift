@@ -53,6 +53,9 @@ private struct SinPlanView: View {
     let reintentar: () async -> Void
     let salir: () -> Void
     @State private var revisando = false
+    @State private var confirmarBaja = false
+    @State private var dandoDeBaja = false
+    @State private var errorBaja: String?
 
     var body: some View {
         ZStack {
@@ -62,7 +65,7 @@ private struct SinPlanView: View {
                     .font(.system(size: 54))
                     .foregroundStyle(LinearGradient.medi([.mediCyan, .mediSky]))
                     .symbolEffect(.bounce, value: revisando)
-                Text(matricula ? "Tu cuenta está bloqueada hasta verificar tu matrícula" : "Activá tu plan para usar la app")
+                Text(matricula ? "Tu cuenta está bloqueada hasta verificar tu matrícula" : "Tu cuenta no está activa")
                     .font(.mediHeadline(20))
                     .foregroundStyle(Color.mediText)
                     .multilineTextAlignment(.center)
@@ -73,14 +76,47 @@ private struct SinPlanView: View {
                 Button {
                     Task { revisando = true; await reintentar(); revisando = false }
                 } label: {
-                    if revisando { ProgressView().tint(.white) } else { Label(matricula ? "Revisar de nuevo" : "Ya lo activé, revisar de nuevo", systemImage: "arrow.clockwise") }
+                    if revisando { ProgressView().tint(.white) } else { Label("Revisar de nuevo", systemImage: "arrow.clockwise") }
                 }
                 .buttonStyle(MediButtonStyle())
                 Button("Cerrar sesión", action: salir)
                     .buttonStyle(MediButtonStyle(isSecondary: true))
+                // También con la cuenta bloqueada se tiene que poder eliminar (App Store 5.1.1)
+                Button(role: .destructive) { confirmarBaja = true } label: {
+                    if dandoDeBaja { ProgressView() } else {
+                        Text("Eliminar mi cuenta").font(.system(size: 14, weight: .medium)).foregroundStyle(Color.mediDanger)
+                    }
+                }
+                .buttonStyle(.borderless)
+                .disabled(dandoDeBaja)
+                if let e = errorBaja {
+                    Text(e).font(.caption).foregroundStyle(Color.mediDanger).multilineTextAlignment(.center)
+                }
+                EnlacesLegales()
             }
             .padding(28)
             .mediAparecer(0)
+        }
+        .alert("¿Eliminar tu cuenta?", isPresented: $confirmarBaja) {
+            Button("Eliminar cuenta", role: .destructive) { Task { await eliminarCuenta() } }
+            Button("Cancelar", role: .cancel) {}
+        } message: {
+            Text("Vas a perder el acceso y tu agenda online se desactiva. Si emitiste historias clínicas, se conservan de forma segura por la Ley 26.529.")
+        }
+    }
+
+    @MainActor
+    private func eliminarCuenta() async {
+        struct Req: Encodable { let motivo: String }
+        struct Resp: Decodable { let ok: Bool? }
+        dandoDeBaja = true
+        errorBaja = nil
+        defer { dandoDeBaja = false }
+        do {
+            let _: Resp = try await APIClient.shared.post("/api/v1/profile/eliminar-cuenta", body: Req(motivo: "Pedido desde la app de iOS"))
+            salir()
+        } catch {
+            errorBaja = (error as? LocalizedError)?.errorDescription ?? "No se pudo eliminar la cuenta. Escribinos a support@tusrecetasmed.com."
         }
     }
 }
