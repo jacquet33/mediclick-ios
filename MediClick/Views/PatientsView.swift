@@ -1,4 +1,5 @@
 import SwiftUI
+import QuickLook
 import SwiftData
 
 struct PatientsView: View {
@@ -248,23 +249,26 @@ struct PatientDetailView: View {
                 Button {
                     Task { await downloadHCPdf() }
                 } label: {
-                    Label("Exportar HC", systemImage: "arrow.down.doc.fill")
-                        .font(.system(size: 14))
-                        .foregroundStyle(Color.mediTeal)
+                    if isDownloadingPdf { ProgressView() } else {
+                        Text("Ver PDF").font(.system(size: 16, weight: .medium)).foregroundStyle(Color.mediTeal)
+                    }
                 }
+                .disabled(isDownloadingPdf)
+                .accessibilityLabel("Ver la historia clínica en PDF")
             }
         }
-        .sheet(isPresented: $showShareSheet) {
-            if let url = pdfShareItem {
-                ShareSheet(items: [url])
-            }
-        }
+        // Vista previa con botón para compartir o imprimir. Se abre recién cuando el archivo existe.
+        .quickLookPreview($pdfHistoria)
+        .alert("No pudimos abrir la historia clínica", isPresented: Binding(get: { errorPdf != nil }, set: { if !$0 { errorPdf = nil } })) {
+            Button("Reintentar") { Task { await downloadHCPdf() } }
+            Button("Cerrar", role: .cancel) {}
+        } message: { Text(errorPdf ?? "") }
         .task { await loadHistory() }
     }
 
     @State private var isDownloadingPdf = false
-    @State private var pdfShareItem: URL?
-    @State private var showShareSheet = false
+    @State private var pdfHistoria: URL?
+    @State private var errorPdf: String?
 
     private func downloadHCPdf() async {
         guard !isDownloadingPdf else { return }
@@ -273,18 +277,18 @@ struct PatientDetailView: View {
         let patientId = patient.remoteId?.uuidString ?? patient.id.uuidString
         do {
             let data = try await APIClient.shared.download("/api/v1/medical-records/patient/\(patientId)/pdf")
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("HC_\(patient.fullName.replacingOccurrences(of: " ", with: "_")).pdf")
-            try data.write(to: url)
+            let url = try ArchivoPDF.guardar(data, nombre: "HC_\(patient.fullName)")
             await MainActor.run {
                 isDownloadingPdf = false
-                pdfShareItem = url
-                showShareSheet = true
+                pdfHistoria = url
             }
         } catch {
             await MainActor.run {
                 isDownloadingPdf = false
+                if (error as? APIError)?.requiresLogin != true {
+                    errorPdf = (error as? LocalizedError)?.errorDescription ?? "Revisá tu conexión e intentá de nuevo."
+                }
             }
-            print("❌ Error downloading HC PDF: \(error)")
         }
     }
     

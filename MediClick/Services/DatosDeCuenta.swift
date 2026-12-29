@@ -4,6 +4,20 @@ import SwiftData
 /// Los pacientes y turnos que se guardan en el teléfono son de UNA cuenta y UN consultorio.
 /// Al entrar con otra cuenta (o cambiar de consultorio) se borran las copias locales y se vuelven a bajar.
 /// Nunca borra nada del servidor.
+/// PDF temporal para ver o compartir
+enum ArchivoPDF {
+    struct Invalido: LocalizedError { var errorDescription: String? { "El archivo llegó incompleto. Intentá de nuevo." } }
+
+    static func guardar(_ data: Data, nombre: String) throws -> URL {
+        guard data.starts(with: Data("%PDF".utf8)) else { throw Invalido() }
+        let limpio = nombre.components(separatedBy: CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "_- ")).inverted).joined()
+            .trimmingCharacters(in: .whitespaces).replacingOccurrences(of: " ", with: "_")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(limpio).pdf")
+        try data.write(to: url, options: [.atomic, .completeFileProtection])
+        return url
+    }
+}
+
 enum DatosDeCuenta {
     private static let marca = "datos_locales_de"
 

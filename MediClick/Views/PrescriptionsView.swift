@@ -1,4 +1,5 @@
 import SwiftUI
+import QuickLook
 import SwiftData
 
 struct PrescriptionsView: View {
@@ -183,7 +184,6 @@ struct PrescriptionDetailView: View {
     let prescription: LocalPrescription
     @State private var isLoadingPdf = false
     @State private var pdfURL: URL?
-    @State private var showShareSheet = false
     @State private var pdfError: String?
     @State private var repetir = false
     
@@ -329,11 +329,7 @@ struct PrescriptionDetailView: View {
         }
         .sheet(isPresented: $repetir) { NewPrescriptionView(prefill: RxPrefill(desde: prescription)) }
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showShareSheet) {
-            if let pdfURL {
-                ShareSheet(items: [pdfURL])
-            }
-        }
+        .quickLookPreview($pdfURL)
     }
     
     // MARK: - PDF Actions
@@ -359,7 +355,7 @@ struct PrescriptionDetailView: View {
             await MainActor.run {
                 pdfURL = url
                 isLoadingPdf = false
-                if url != nil { showShareSheet = true }
+                if url == nil { pdfError = "No se pudo abrir el PDF. Intentá de nuevo." }
             }
         } catch {
             if (error as? APIError)?.requiresLogin == true { return }
@@ -458,14 +454,7 @@ struct PrescriptionDetailView: View {
     
     private func savePdfToTemp(_ data: Data) -> URL? {
         let patientName = prescription.patient?.fullName.replacingOccurrences(of: " ", with: "_") ?? "receta"
-        let fileName = "Receta_\(patientName)_\(Date.now.formatted(.dateTime.day().month().year())).pdf"
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
-        do {
-            try data.write(to: url)
-            return url
-        } catch {
-            return nil
-        }
+        return try? ArchivoPDF.guardar(data, nombre: "Receta_\(patientName)")
     }
     
 }
