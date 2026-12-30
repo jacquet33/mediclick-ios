@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 // MARK: - Medical Record Models
 
@@ -656,6 +657,8 @@ struct NewMedicalRecordView: View {
     var onSave: (() -> Void)?
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    @State private var nuevaReceta = false
 
     // Record type
     @State private var recordType = "primera_consulta"
@@ -804,9 +807,21 @@ struct NewMedicalRecordView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancelar") { dismiss() }
                 }
+                // La receta es independiente: se puede hacer con la historia a medio escribir, que queda como está
+                if PlataformaConfig.shared.recetas {
+                    ToolbarItem(placement: .topBarTrailing) { Button("Receta") { nuevaReceta = true } }
+                }
+            }
+            .sheet(isPresented: $nuevaReceta) {
+                NewPrescriptionView(prefill: RxPrefill(paciente: pacienteLocal, diagnostico: diagnosis, codigo: diagnosisCode))
             }
             .onAppear { populateIfEditing() }
         }
+    }
+
+    private var pacienteLocal: LocalPatient? {
+        guard let id = UUID(uuidString: patientId) else { return nil }
+        return (try? modelContext.fetch(FetchDescriptor<LocalPatient>()))?.first { $0.remoteId == id || $0.id == id }
     }
 
     // MARK: - Sections

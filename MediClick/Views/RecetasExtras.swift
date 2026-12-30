@@ -94,6 +94,14 @@ struct RxPrefill {
         var pharmaceuticalForm: String?
     }
 
+    /// Receta nueva para un paciente, sin necesidad de tener la historia clínica terminada
+    init(paciente: LocalPatient?, diagnostico: String = "", codigo: String = "") {
+        patient = paciente
+        diagnosis = diagnostico
+        diagnosisCode = codigo.isEmpty ? nil : codigo
+        items = []
+    }
+
     init(desde rx: LocalPrescription) {
         patient = rx.patient
         diagnosis = rx.diagnosis

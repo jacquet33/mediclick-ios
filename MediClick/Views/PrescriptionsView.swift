@@ -974,7 +974,7 @@ struct NewPrescriptionView: View {
                     .padding(20)
                 }
             }
-            .navigationTitle(prefill == nil ? "Nueva receta" : "Repetir receta")
+            .navigationTitle(prefill?.items.isEmpty == false ? "Repetir receta" : "Nueva receta")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

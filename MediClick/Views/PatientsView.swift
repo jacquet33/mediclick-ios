@@ -101,6 +101,7 @@ struct PatientsView: View {
 struct PatientDetailView: View {
     let patient: LocalPatient
     @State private var editarPaciente = false
+    @State private var nuevaReceta = false
     @State private var history: PatientHistory?
     @State private var isLoading = true
     @State private var activeTab = 0
@@ -187,6 +188,13 @@ struct PatientDetailView: View {
                     }
                     .mediElevated()
                     
+                    if PlataformaConfig.shared.recetas {
+                        Button { nuevaReceta = true } label: {
+                            Label("Nueva receta", systemImage: "cross.case.fill").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(MediButtonStyle())
+                    }
+
                     if let rid = patient.remoteId {
                         PacienteSeguimientoSection(patientId: rid.uuidString.lowercased(), nombre: patient.fullName)
                     }
@@ -240,6 +248,7 @@ struct PatientDetailView: View {
         .navigationTitle("Historia clínica")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $editarPaciente) { NewPatientView(editar: patient) }
+        .sheet(isPresented: $nuevaReceta) { NewPrescriptionView(prefill: RxPrefill(paciente: patient)) }
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button("Editar") { editarPaciente = true }
